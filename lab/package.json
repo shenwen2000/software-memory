@@ -1,0 +1,12 @@
+{
+  "name": "memory-npm-recovery-lab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Optional version-pinned reproduction lab, separate from the dependency-free CLI.",
+  "dependencies": {
+    "npm-baseline": "npm:npm@11.2.0",
+    "npm-first": "npm:npm@11.3.0",
+    "npm-later": "npm:npm@11.9.0",
+    "typescript": "5.9.3"
+  }
+}

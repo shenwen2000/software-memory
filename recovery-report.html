@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>恢复验收报告 · Software Memory</title>
+  <style>:root {
+  color-scheme: light;
+  --canvas: #f3f5f7; --paper: #fff; --ink: #172536; --sub: #536376; --rule: #dce2e8;
+  --green: #086949; --mint: #e7f5ee; --rust: #aa381b; --peach: #fff0e9;
+  --gold: #885b12; --sand: #fff4d5; --accent: #164ec3;
+}
+* { box-sizing: border-box }
+body { background: var(--canvas); color: var(--ink); margin: 0; font: 15px/1.55 system-ui, "Microsoft YaHei", sans-serif }
+h1,h2,p,ul,ol { margin: 0 }
+.page { width: min(1120px, 93%); margin: auto; overflow-wrap: anywhere }
+.brand,.heading,header,.totals,nav a,.metrics { display: flex; align-items: center; gap: 10px }
+.brand { padding: 24px 0 18px; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: 18px; letter-spacing: -.5px }
+.brand svg { color: var(--accent) }
+.brand circle { fill: var(--accent); stroke: var(--canvas); stroke-width: 1.4 }
+.brand span, small, p, footer, nav h2 { display: block; color: var(--sub); font-size: 13px; font-weight: 400 }
+.brand span { margin-left: auto; letter-spacing: .08em }
+.heading { padding: 34px 0 28px; justify-content: space-between; flex-wrap: wrap }
+h1 { font-size: clamp(26px,4vw,36px); line-height: 1.25; letter-spacing: -.045em }
+.totals { gap: 18px; color: var(--sub); font-size: 14px }
+.totals b { font: 600 22px/1.4 ui-monospace,Consolas,monospace; color: var(--ink); margin-left: 3px; vertical-align: middle }
+.layout { display: grid; grid-template-columns: minmax(210px,22%) minmax(0,1fr); gap: 25px; align-items: start }
+nav { position: sticky; top: 20px }
+nav h2 { margin: 5px 8px 8px; letter-spacing: .08em }
+nav a { padding: 13px 8px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 550; font-size: 14px; justify-content: space-between }
+nav a:hover { color: var(--accent); background: var(--paper) }
+nav b { color: var(--tone); font-size: 12px; white-space: nowrap }
+main { display: grid; min-width: 0; gap: 20px }
+article { background: var(--paper); border-radius: 15px; border: 1px solid var(--rule); min-width: 0; padding: 23px 26px 0; scroll-margin-top: 18px }
+article:target { outline: 2px solid var(--accent); outline-offset: 2px }
+header { align-items: flex-start; justify-content: space-between; flex-wrap: wrap }
+header h2 { font-size: 21px; letter-spacing: -.025em; line-height: 1.35; margin-bottom: 3px }
+header strong { padding: 4px 11px; border-radius: 25px; font-size: 13px; background: var(--chip); color: var(--tone) }
+.unknown,.missing,.mixed,.error,.skip { --tone: var(--gold); --chip: var(--sand) }
+.pass { --tone: var(--green); --chip: var(--mint) }
+.fail { --tone: var(--rust); --chip: var(--peach) }
+.conclusion { font-size: 15px; color: var(--ink); margin: 16px 0 }
+.note { color: var(--gold); margin: 12px 0 }
+table { border-spacing: 0; table-layout: fixed; width: 100%; font-size: 13px }
+th,td { text-align: center; padding: 14px 5px; font-weight: 450; border-bottom: 1px solid var(--rule) }
+th:first-child { text-align: left; width: 42%; padding-left: 0 }
+th small { font-size: 12px; margin-top: 4px }
+thead th { color: var(--sub); padding: 10px 5px; border-top: 1px solid var(--rule); font-weight: 500; font-size: 12px }
+code { font: 500 13px/1.5 ui-monospace,Consolas,monospace }
+.badge { color: var(--tone); font-weight: 600; white-space: nowrap }
+.badge::before { content: '·'; margin-right: 4px }
+.badge.pass::before { content: '✓' }
+.badge.repro { color: var(--accent) }
+.badge.repro::before { content: '✓' }
+.badge.fail::before { content: '×' }
+summary { cursor: pointer; color: var(--accent); padding: 15px 0; font-size: 13px; font-weight: 500 }
+.inside { background: var(--canvas); margin: 0 0 23px; border-radius: 10px; padding: 16px; font-size: 13px }
+ul,ol { list-style: none; padding: 0; margin-top: 10px }
+li { border-top: 1px solid var(--rule); padding: 10px 0 }
+li code { display: block; margin-top: 5px; color: var(--sub); font-size: 12px }
+.metrics { flex-wrap: wrap; gap: 4px 18px; color: var(--sub); margin-top: 4px }
+.metrics b { color: var(--ink) }
+footer { padding: 25px 0 36px; margin-top: 10px; text-align: center }
+@media(max-width:880px) {
+  .layout { display: block }
+  nav { position: static; margin-bottom: 25px }
+}
+@media(max-width:570px) {
+  .page { width: calc(100% - 24px) }
+  .brand { padding: 15px 0 }
+  .heading { padding: 21px 0 15px }
+  .totals { gap: 13px; font-size: 13px }
+  article { padding: 17px 14px 0; border-radius: 12px }
+  header h2 { font-size: 18px }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  tbody,table { display: block }
+  tr { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 1px solid var(--rule); padding: 12px 0 }
+  [data-lanes="3"] tr { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  tbody tr:last-child { border-bottom: 1px solid var(--rule) }
+  th:first-child { grid-column: 1/-1; width: 100%; grid-row: 1; padding: 0 0 12px }
+  td { grid-row: 2; padding: 0; border: none }
+  th { border: none }
+  td:before { content: attr(data-label); display: block; margin: 0 0 6px; font-size: 11px; color: var(--sub) }
+  .badge::before { margin-right: 2px }
+  .inside { padding: 12px }
+}
+@media print {
+  body { background: white }
+  nav, details, .brand svg { display: none }
+  article { break-inside: avoid; padding-bottom: 20px; margin-bottom: 18px }
+  .layout,main { display: block }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" aria-hidden="true">
+    <path d="M6 8h20M6 16h20M6 24h20" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="12" cy="8" r="4"/><circle cx="21" cy="16" r="4"/><circle cx="12" cy="24" r="4"/>
+  </svg> Software Memory <span>演示记录</span></div>
+  <div class="heading">
+    <h1>恢复验收报告</h1>
+    <div class="totals"><span>已恢复 <b>1</b></span><span>有问题 <b>2</b></span><span>待确认 <b>0</b></span></div>
+  </div>
+  <div class="layout">
+    <nav aria-label="案例目录"><h2>案例目录</h2><a class="fail" href="#case-1">
+    <span>npm-11.3.0</span><b>未恢复</b></a><a class="pass" href="#case-2">
+    <span>npm-11.9.0</span><b>已恢复</b></a><a class="fail" href="#case-3">
+    <span>tsc-5.9.3</span><b>仅重建有效</b></a></nav>
+    <main><article id="case-1" class="fail">
+    <header>
+      <div><h2>npm-11.3.0</h2><p>11.2.0 → 11.3.0 · 3 轮</p></div>
+      <strong>未恢复</strong>
+    </header>
+    <p class="conclusion">新项目可以使用，原有项目仍出现相同故障。</p>
+
+    <table data-lanes="4"><thead><tr><th scope="col">检查项</th><th scope="col">原始现场</th><th scope="col">全新项目</th><th scope="col">原地恢复</th><th scope="col">重建后</th></tr></thead><tbody><tr><th scope="row"><code>rollup --version</code><small>目标行为</small></th><td data-label="原始现场"><span class="badge repro">已复现</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge fail">失败</span></td><td data-label="重建后"><span class="badge fail">失败</span></td></tr><tr><th scope="row"><code>package.json unchanged</code><small>对照通过</small></th><td data-label="原始现场"><span class="badge pass">通过</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr></tbody></table>
+    <details><summary>查看运行记录</summary><div class="inside">
+    <p>npm/cli#7961 · rollup@4.34.8 · node 24.14.0 · linux-x64 flags → win32-x64</p>
+    <ul><li><b>原始现场</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li><li><b>原地恢复</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li><li><b>重建后</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li></ul>
+    <ol><li><b>原始现场 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>全新项目 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>重建后 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>重建后 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原地恢复 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原地恢复 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原地恢复 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li></ol>
+    </div></details>
+  </article><article id="case-2" class="pass">
+    <header>
+      <div><h2>npm-11.9.0</h2><p>11.2.0 → 11.9.0 · 3 轮</p></div>
+      <strong>已恢复</strong>
+    </header>
+    <p class="conclusion">新项目和原有项目均通过检查。</p>
+
+    <table data-lanes="4"><thead><tr><th scope="col">检查项</th><th scope="col">原始现场</th><th scope="col">全新项目</th><th scope="col">原地恢复</th><th scope="col">重建后</th></tr></thead><tbody><tr><th scope="row"><code>rollup --version</code><small>目标行为</small></th><td data-label="原始现场"><span class="badge repro">已复现</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr><tr><th scope="row"><code>package.json unchanged</code><small>对照通过</small></th><td data-label="原始现场"><span class="badge pass">通过</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr></tbody></table>
+    <details><summary>查看运行记录</summary><div class="inside">
+    <p>npm/cli#7961 · rollup@4.34.8 · node 24.14.0 · linux-x64 flags → win32-x64</p>
+    <ul><li><b>原始现场</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li></ul>
+    <ol><li><b>原始现场 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>全新项目 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>原地恢复 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>原地恢复 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>原地恢复 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li></ol>
+    </div></details>
+  </article><article id="case-3" class="fail">
+    <header>
+      <div><h2>tsc-5.9.3</h2><p>同版对照 · 5.9.3 · 3 轮</p></div>
+      <strong>仅重建有效</strong>
+    </header>
+    <p class="conclusion">原地恢复仍然失败，重建后同一项检查可以通过。</p>
+
+    <table data-lanes="4"><thead><tr><th scope="col">检查项</th><th scope="col">原始现场</th><th scope="col">全新项目</th><th scope="col">原地恢复</th><th scope="col">重建后</th></tr></thead><tbody><tr><th scope="row"><code>entry point runs after tsc --build</code><small>目标行为</small></th><td data-label="原始现场"><span class="badge repro">已复现</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge fail">失败</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr><tr><th scope="row"><code>the TypeScript source is intact</code><small>对照通过</small></th><td data-label="原始现场"><span class="badge pass">通过</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr></tbody></table>
+    <details><summary>查看运行记录</summary><div class="inside">
+    <p>node:test/35d68ca4c24c7e7ef6f548fe4d57b712e9e4a8ad18420c7d99a3d652e80cbedc · node 24.14.0 · win32-x64</p>
+    <ul><li><b>原始现场</b> · entry point runs after tsc --build <code>assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd</code></li><li><b>原地恢复</b> · entry point runs after tsc --build <code>assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd</code></li></ul>
+
+    </div></details>
+  </article></main>
+  </div>
+  <footer>报告根据已保存的测试记录生成。结论只覆盖所列版本、环境和检查项。</footer>
+</div>
+</body>
+</html>

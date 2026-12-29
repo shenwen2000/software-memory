@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "lane": "upgrade",
+  "round": 3,
+  "version": "5.9.3",
+  "from": "5.9.3",
+  "report": {
+    "source": "node:test/35d68ca4c24c7e7ef6f548fe4d57b712e9e4a8ad18420c7d99a3d652e80cbedc",
+    "runtime": "node 24.14.0 · win32-x64",
+    "tests": [
+      {
+        "name": "entry point runs after tsc --build",
+        "status": "fail",
+        "signature": "assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd"
+      },
+      {
+        "name": "the TypeScript source is intact",
+        "status": "pass"
+      }
+    ]
+  }
+}

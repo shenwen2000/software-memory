@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "lane": "upgrade",
+  "round": 1,
+  "version": "11.3.0",
+  "from": "11.2.0",
+  "report": {
+    "source": "npm/cli#7961 · rollup@4.34.8",
+    "runtime": "node 24.14.0 · linux-x64 flags → win32-x64",
+    "tests": [
+      {
+        "name": "package.json unchanged",
+        "status": "pass"
+      },
+      {
+        "name": "rollup --version",
+        "status": "fail",
+        "signature": "missing-rollup-win32-x64-msvc"
+      }
+    ],
+    "metrics": {
+      "entriesBefore": 1,
+      "platformEntries": 1,
+      "hasHostPackage": false,
+      "installExit": 0,
+      "ciExit": 0,
+      "launchExit": 1
+    }
+  }
+}
