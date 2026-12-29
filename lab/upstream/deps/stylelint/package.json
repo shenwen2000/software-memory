@@ -1,0 +1,26 @@
+{
+  "name": "memory-stylelint-source-deps",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@csstools/css-calc": "^3.4.4",
+    "@csstools/css-parser-algorithms": "^4.0.2",
+    "@csstools/css-syntax-patches-for-csstree": "^1.1.17",
+    "@csstools/css-tokenizer": "^4.0.2",
+    "@csstools/media-query-list-parser": "^5.0.3",
+    "@csstools/selector-resolve-nested": "^4.0.2",
+    "@csstools/selector-specificity": "^6.0.1",
+    "colord": "^2.14.1",
+    "cosmiconfig": "^10.0.1",
+    "css-tree": "^3.2.1",
+    "ignore": "^7.0.17",
+    "import-meta-resolve": "^4.2.0",
+    "picomatch": "^4.0.7",
+    "postcss": "^8.5.34",
+    "postcss-safe-parser": "^7.1.0",
+    "postcss-selector-parser": "^7.2.1",
+    "postcss-value-parser": "^4.2.0",
+    "tinyglobby": "^0.2.17",
+    "write-file-atomic": "^8.0.0"
+  }
+}

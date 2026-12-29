@@ -11,7 +11,7 @@ const version = '5.9.3'
 
 async function main() {
   const { values } = parseArgs({ options: {
-    rounds: { type: 'string', default: '1' }, out: { type: 'string' }
+    rounds: { type: 'string', default: '1' }, out: { type: 'string' }, slow: { type: 'boolean' }
   } })
   if (!/^(?:[1-9]|10)$/.test(values.rounds)) throw new Error('--rounds must be 1–10')
   const meta = new URL('./node_modules/typescript/package.json', import.meta.url)
@@ -24,13 +24,13 @@ async function main() {
     for (const lane of ['before', 'clean', 'upgrade', 'rebuild']) {
       const r = spawnSync(process.execPath, [
         '--test', '--test-reporter=./capture.mjs', './lab/typescript.check.mjs'
-      ], { cwd: project, env: { ...process.env, MEMORY_TS_LANE: lane }, encoding: 'utf8',
-        windowsHide: true, timeout: 180000, shell: false })
-      if (r.error || ![0, 1].includes(r.status)) throw new Error('Test process failed')
+      ], { cwd: project, env: { ...process.env, MEMORY_TS_LANE: lane, MEMORY_TS_SLOW: values.slow ? '1' : '0' },
+        encoding: 'utf8', windowsHide: true, timeout: 180000 * (values.slow ? 6 : 1), shell: false })
+      if (r.error || ![0, 1].includes(r.status)) throw new Error('Test process failed (' + (r.error?.code ?? r.status) + ')')
       const report = parseJSON(r.stdout)
       if (report.tests.length !== 2 || report.tests.some(t => ['error', 'skip'].includes(t.status)) ||
           report.tests.some(t => t.status === 'fail') !== (r.status === 1)) {
-        throw new Error('Review the compiler and test harness before collecting evidence')
+        throw new Error(`Round ${round} ${lane} — check the compiler and test setup. Run lab/typescript.check.mjs with node --test and MEMORY_TS_LANE=${lane} to diagnose. Under emulation try --slow.`)
       }
       await saveReceipt(dir, {
         lane, round, version,

@@ -1,0 +1,16 @@
+{
+  "name": "memory-cache-release-controls",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "eslint-before": "npm:eslint@10.16.0",
+    "eslint-after": "npm:eslint@10.17.0",
+    "stylelint-before": "npm:stylelint@18.2.0",
+    "stylelint-after": "npm:stylelint@18.3.0",
+    "prettier-earlier": "npm:prettier@3.8.4",
+    "prettier-before": "npm:prettier@3.8.5",
+    "prettier-after": "npm:prettier@3.10.3",
+    "prettier-390": "npm:prettier@3.9.0",
+    "prettier-391": "npm:prettier@3.9.1"
+  }
+}

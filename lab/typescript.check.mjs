@@ -10,15 +10,19 @@ import { fileURLToPath } from 'node:url'
 
 const compiler = fileURLToPath(new URL('./node_modules/typescript/bin/tsc', import.meta.url))
 const lane = process.env.MEMORY_TS_LANE
+// Software CPU emulation can be considerably slower than a native build.
+const timeScale = process.env.MEMORY_TS_SLOW === '1' ? 6 : 1
 const source = 'console.log("hello");'
 const temp = await realpath(tmpdir())
 let dir
 
 function build(...extra) {
   const child = spawnSync(process.execPath, [compiler, '--build', ...extra], {
-    cwd: dir, encoding: 'utf8', shell: false, windowsHide: true, timeout: 60000
+    cwd: dir, encoding: 'utf8', shell: false, windowsHide: true, timeout: 60000 * timeScale
   })
-  if (child.error || child.status !== 0) throw new Error('Compiler did not complete')
+  if (child.error || child.status !== 0) {
+    throw new Error('Compiler did not complete (' + (child.error?.code ?? child.signal ?? child.status) + ')')
+  }
 }
 
 before(async () => {
@@ -47,7 +51,7 @@ after(async () => {
 
 test('entry point runs after tsc --build', () => {
   assert.equal(existsSync(join(dir, 'dist/x.js')), true, 'Missing dist/x.js')
-  const js = spawnSync(process.execPath, ['dist/x.js'], { cwd: dir, encoding: 'utf8', timeout: 10000 })
+  const js = spawnSync(process.execPath, ['dist/x.js'], { cwd: dir, encoding: 'utf8', timeout: 10000 * timeScale })
   if (js.error || js.status !== 0) throw new Error('Entry point could not start')
   assert.equal(js.stdout.trim(), 'hello')
 })
