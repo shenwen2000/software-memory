@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "lane": "upgrade",
+  "round": 1,
+  "version": "v0.7.0",
+  "from": "v0.6.0",
+  "report": {
+    "source": "momhq/mom#58 · bea532529bf538d2cc4808a69487e13341a2289c724df8d8d1585e050dcf5945",
+    "runtime": "Go 1.26.12 windows/amd64 · yaml.v3 3.0.1",
+    "tests": [
+      {
+        "name": "language retained",
+        "status": "pass"
+      },
+      {
+        "name": "mode retained",
+        "status": "pass"
+      },
+      {
+        "name": "autonomy retained",
+        "status": "pass"
+      },
+      {
+        "name": "knowledge base expiry retained",
+        "status": "pass"
+      },
+      {
+        "name": "reading leaves input intact",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "parsed": true,
+      "inputUnchanged": true,
+      "settingsKept": 4
+    }
+  }
+}

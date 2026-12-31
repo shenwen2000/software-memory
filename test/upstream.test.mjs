@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { receipt, saveReceipt } from '../src/evidence.mjs'
+import { receipt, saveReceipt, loadCase } from '../src/evidence.mjs'
 import { assess, readExperiment } from '../lab/upstream/assess.mjs'
 import { projects, casesFor, identityFor } from '../lab/upstream/projects.mjs'
 import { decodeLint, expectations } from '../lab/upstream/contract.mjs'
@@ -135,4 +135,27 @@ test('offline reporting requires the exact requested set and all controls', asyn
   await assert.rejects(readExperiment(dir), /exact case set/)
   await writeFile(join(folder, 'unexpected.json'), '{}')
   await assert.rejects(readExperiment(dir, opts), /Unexpected control files/)
+  await assert.rejects(readExperiment(dir, { ...opts, saveRepeat: true }), /Unexpected control files/)
+  assert.equal((await loadCase(join(dir, plan.id))).length, 4)
+})
+
+test('saving the existing repeat is idempotent and conflicts are never replaced', async t => {
+  const { plan, records, controls } = sample('prettier')
+  const dir = await mkdtemp(join(tmpdir(), 'memory replay '))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const path = join(dir, plan.id)
+  const folder = join(dir, '.controls')
+  await mkdir(folder)
+  for (const item of records) await saveReceipt(path, item)
+  controls[0].controls.candidateWarm.targetMet = false
+  await writeFile(join(folder, plan.id + '.1.json'), JSON.stringify(controls[0]))
+  const opts = { only: 'prettier', mode: 'source', saveRepeat: true }
+  assert.equal((await readExperiment(dir, opts))[0].exitCode, 1)
+  assert.equal((await readExperiment(dir, opts))[0].exitCode, 1)
+  const saved = (await loadCase(path)).find(r => r.lane === 'repeat')
+  assert.equal(saved.report.tests[0].status, 'fail')
+  saved.report.tests[0] = { name: saved.report.tests[0].name, status: 'pass' }
+  await writeFile(join(path, 'repeat.1.json'), JSON.stringify(saved))
+  await assert.rejects(readExperiment(dir, opts), /Repeat differs/)
+  assert.deepEqual((await loadCase(path)).find(r => r.lane === 'repeat'), saved)
 })

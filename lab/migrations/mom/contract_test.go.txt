@@ -1,0 +1,35 @@
+// An ordinary Go regression test. It needs no Software Memory runtime.
+package contract_test
+
+import (
+	"path/filepath"
+	"testing"
+
+	patched "memory.local/mom/fix"
+	release "memory.local/mom/v070"
+)
+
+func TestExistingPreferences(t *testing.T) {
+	for _, fixture := range []string{"v050", "v060", "v050-v070"} {
+		dir := filepath.Join("testdata", fixture)
+		want := [4]string{"pt", "concise", "balanced", "21d"}
+		t.Run("release/"+fixture, func(t *testing.T) {
+			c, err := release.Load(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := [4]string{c.User.Language, c.User.Mode, c.User.Autonomy, c.KB.StaleThreshold}; got != want {
+				t.Errorf("preferences changed, got %q, want %q", got, want)
+			}
+		})
+		t.Run("patched/"+fixture, func(t *testing.T) {
+			c, err := patched.Load(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := [4]string{c.User.Language, c.User.Mode, c.User.Autonomy, c.KB.StaleThreshold}; got != want {
+				t.Errorf("preferences changed, got %q, want %q", got, want)
+			}
+		})
+	}
+}

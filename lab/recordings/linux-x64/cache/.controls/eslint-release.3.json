@@ -1,0 +1,24 @@
+{
+  "id": "eslint-release",
+  "round": 3,
+  "source": "eslint/eslint#21448 · release · 3adecfc1849723c3dd7ba7b69e9be922725f8701b05e8cfec84871737723c2e5",
+  "runtime": "node 24.16.0 · linux-x64",
+  "versions": [
+    "10.16.0",
+    "10.17.0"
+  ],
+  "controls": {
+    "parentCold": {
+      "cliExit": 1,
+      "hadCache": false,
+      "targetMet": true,
+      "preserved": true
+    },
+    "candidateWarm": {
+      "cliExit": 1,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

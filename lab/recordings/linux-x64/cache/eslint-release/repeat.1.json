@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "lane": "repeat",
+  "round": 1,
+  "version": "10.17.0",
+  "report": {
+    "source": "eslint/eslint#21448 · release · 3adecfc1849723c3dd7ba7b69e9be922725f8701b05e8cfec84871737723c2e5",
+    "runtime": "node 24.16.0 · linux-x64",
+    "tests": [
+      {
+        "name": "no-console is reported with inline configuration disabled",
+        "status": "pass"
+      },
+      {
+        "name": "other project inputs preserved",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 1,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

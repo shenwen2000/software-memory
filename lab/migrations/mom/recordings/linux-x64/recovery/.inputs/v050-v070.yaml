@@ -1,0 +1,17 @@
+version: "1"
+runtimes:
+    claude:
+        enabled: true
+        tiers:
+            execution: sonnet
+            orchestration: opus
+            review: sonnet
+user:
+    language: ""
+    mode: ""
+    autonomy: ""
+    default_profile: ""
+kb:
+    auto_propagate: true
+    wrap_up: prompt
+    stale_threshold: 21d

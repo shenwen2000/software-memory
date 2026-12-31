@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "lane": "before",
+  "round": 3,
+  "version": "f8b0fca8ae562bc0941de818ef6b9a922d6a82a7",
+  "report": {
+    "source": "openwong2kim/wmux#981 · 3180de3e92d3b30e4733f819c7641e0de62f54a17ced5dd046c1119bb1630795",
+    "runtime": "node 24.14.0 · win32-x64",
+    "tests": [
+      {
+        "name": "terminal colors retained",
+        "status": "fail",
+        "signature": "palette-overrides-dropped"
+      },
+      {
+        "name": "base palette retained",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "colorsKept": 0,
+      "loads": 1
+    }
+  }
+}

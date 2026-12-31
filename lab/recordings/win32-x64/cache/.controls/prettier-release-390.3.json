@@ -1,0 +1,24 @@
+{
+  "id": "prettier-release-390",
+  "round": 3,
+  "source": "prettier/prettier#18029 · release-390 · 3adecfc1849723c3dd7ba7b69e9be922725f8701b05e8cfec84871737723c2e5",
+  "runtime": "node 24.16.0 · win32-x64",
+  "versions": [
+    "3.8.5",
+    "3.9.0"
+  ],
+  "controls": {
+    "parentCold": {
+      "cliExit": 0,
+      "hadCache": false,
+      "targetMet": true,
+      "preserved": true
+    },
+    "candidateWarm": {
+      "cliExit": 0,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

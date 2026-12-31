@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "lane": "repeat",
+  "round": 2,
+  "version": "5eb4e484b362db288e27ba3c2414ac306687fedf",
+  "report": {
+    "source": "eslint/eslint#21448 · source · 765d6ef8c6c2104566349187e84107ce6f7c1b857b78befcc3d8c1227df99d42",
+    "runtime": "node 24.16.0 · linux-x64",
+    "tests": [
+      {
+        "name": "no-console is reported with inline configuration disabled",
+        "status": "pass"
+      },
+      {
+        "name": "other project inputs preserved",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 1,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

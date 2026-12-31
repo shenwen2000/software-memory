@@ -21,7 +21,7 @@ node memory.mjs history lab/.runs/my-npm --min-rounds 3 --format html --out my-n
 
 `--out` 应指定一个不存在的新目录。默认一轮，最多 10 轮。采集命令返回 0 表示完成记录。故障是否存在由 `verify` 和 `history` 判断。上述整组历史检查预期退出 1，因为包含已知有问题的候选版本。
 
-在 Windows x64 上，生成端传递 `--os=linux --cpu=x64 --libc=glibc`，消费端运行真正的 Windows Rollup。实验脚本也提供 Linux x64 glibc 下反向选择 Windows 包的分支，本次未在 Linux 机器上验证。其他系统仍能读取已有记录。不同主机上的结果单独保留。
+在 Windows x64 上，生成端传递 `--os=linux --cpu=x64 --libc=glibc`，消费端运行 Windows Rollup。在 QEMU 的 Linux x64 glibc 客体内，生成端反向选择 Windows 包，消费端运行 Linux Rollup。平台参数只影响生成端的选包。两个系统的结果分开保存，其他系统仍能读取记录。
 
 1. 旧版 11.2.0 安装一次，将根锁改名留在临时目录内，保留依赖目录再安装，产生缺项的锁文件。用空目录消费它，并确认出现预期的本机包缺失。
 2. 同版对照由 11.3.0 或 11.9.0 自行安装并重建锁文件。
@@ -44,4 +44,8 @@ node memory.mjs verify lab/.runs/my-ts --min-rounds 3
 
 ## 本次验证边界
 
-随仓库提供的 JSON 来自 Windows x64、Node.js 24.14.0，每条路径三轮。另用 Node.js 22.17.0 从独立缓存准备并各执行一轮，判断相同。没有运行用户生产项目、网络服务、外部 PR 代码或 CI 任务。
+另有一组[配置迁移实验](../docs/migration-study.zh-CN.md)，从旧版实际写出的 YAML 开始，比较原件和中间版本保存过的文件。运行 `node memory.mjs demo migration` 可离线查看。`npm run test:records` 会核对缓存、锁文件、增量构建和配置迁移的存档。Go、Python 和第三方依赖仅用于相应的现场复跑。
+
+`examples/` 中的预览样本来自 Windows x64、Node.js 24.14.0，每条路径三轮。另用 Node.js 22.17.0 从独立缓存准备并各执行一轮，判断相同。这批原始记录保持不变。
+
+新增的[跨平台试跑](../docs/repository-pilot.md)单独放在 [recordings](recordings/README.md)。npm 和 TypeScript 仍使用这里的脚本。软件模拟环境下可对 `typescript.mjs` 使用 `--slow`，把子进程的超时时间延长到六倍，编译和断言保持一致。[三个缓存案例](upstream/README.md)会另外下载并执行指定上游提交中的 CLI，建议在不含凭证的临时环境中运行。

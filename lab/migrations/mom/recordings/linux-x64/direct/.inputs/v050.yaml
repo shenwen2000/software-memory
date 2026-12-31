@@ -1,0 +1,15 @@
+version: "1"
+runtime: claude
+owner:
+    language: pt
+    mode: concise
+    autonomy: balanced
+    default_profile: generalist
+kb:
+    auto_propagate: true
+    wrap_up: prompt
+    stale_threshold: 21d
+specialists:
+    default_model: sonnet
+    simple_task_model: haiku
+    validation: always

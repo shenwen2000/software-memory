@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "lane": "upgrade",
+  "round": 1,
+  "version": "3.9.1",
+  "from": "3.8.5",
+  "report": {
+    "source": "prettier/prettier#18029 · release-391 · 3adecfc1849723c3dd7ba7b69e9be922725f8701b05e8cfec84871737723c2e5",
+    "runtime": "node 24.16.0 · win32-x64",
+    "tests": [
+      {
+        "name": "the restored file is formatted",
+        "status": "pass"
+      },
+      {
+        "name": "other project inputs preserved",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 0,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

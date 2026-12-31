@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "lane": "rebuild",
+  "round": 3,
+  "version": "stylelint 17.12.0 / file-entry-cache 11.1.7",
+  "from": "stylelint 17.12.0 / file-entry-cache 11.1.3",
+  "report": {
+    "source": "cacheable#1648 · stylelint · content · d8e2f87b70f058a897323b088f380e6dfcaea289e68e491511724ce7e9500fe1",
+    "runtime": "node 24.16.0 · linux-x64",
+    "tests": [
+      {
+        "name": "block-no-empty on b.css line 1",
+        "status": "pass"
+      },
+      {
+        "name": "stylesheets and config unchanged",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 2,
+      "hadCache": false,
+      "diagnostics": 1,
+      "ordinaryEditExit": 2
+    }
+  }
+}

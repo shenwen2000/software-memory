@@ -4,152 +4,391 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>恢复验收报告 · Software Memory</title>
+  <title>升级验证报告 · Software Memory</title>
   <style>:root {
   color-scheme: light;
-  --canvas: #f3f5f7; --paper: #fff; --ink: #172536; --sub: #536376; --rule: #dce2e8;
-  --green: #086949; --mint: #e7f5ee; --rust: #aa381b; --peach: #fff0e9;
-  --gold: #885b12; --sand: #fff4d5; --accent: #164ec3;
+  --canvas:#f5f6f8; --paper:#fff; --surface:#f6f7f9; --nav:#eef3ff;
+  --ink:#18202b; --sub:#5b687a; --faint:#687585; --line:#e1e6ec; --soft:#edf0f3;
+  --accent:#315cce; --green:#107657; --mint:#e2f6ed; --red:#bd422e; --peach:#ffede8;
+  --amber:#835912; --sand:#fcf2da; --brand:#a7f1ce; --logo:#182a32;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
 }
-* { box-sizing: border-box }
-body { background: var(--canvas); color: var(--ink); margin: 0; font: 15px/1.55 system-ui, "Microsoft YaHei", sans-serif }
-h1,h2,p,ul,ol { margin: 0 }
-.page { width: min(1120px, 93%); margin: auto; overflow-wrap: anywhere }
-.brand,.heading,header,.totals,nav a,.metrics { display: flex; align-items: center; gap: 10px }
-.brand { padding: 24px 0 18px; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: 18px; letter-spacing: -.5px }
-.brand svg { color: var(--accent) }
-.brand circle { fill: var(--accent); stroke: var(--canvas); stroke-width: 1.4 }
-.brand span, small, p, footer, nav h2 { display: block; color: var(--sub); font-size: 13px; font-weight: 400 }
-.brand span { margin-left: auto; letter-spacing: .08em }
-.heading { padding: 34px 0 28px; justify-content: space-between; flex-wrap: wrap }
-h1 { font-size: clamp(26px,4vw,36px); line-height: 1.25; letter-spacing: -.045em }
-.totals { gap: 18px; color: var(--sub); font-size: 14px }
-.totals b { font: 600 22px/1.4 ui-monospace,Consolas,monospace; color: var(--ink); margin-left: 3px; vertical-align: middle }
-.layout { display: grid; grid-template-columns: minmax(210px,22%) minmax(0,1fr); gap: 25px; align-items: start }
-nav { position: sticky; top: 20px }
-nav h2 { margin: 5px 8px 8px; letter-spacing: .08em }
-nav a { padding: 13px 8px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 550; font-size: 14px; justify-content: space-between }
-nav a:hover { color: var(--accent); background: var(--paper) }
-nav b { color: var(--tone); font-size: 12px; white-space: nowrap }
-main { display: grid; min-width: 0; gap: 20px }
-article { background: var(--paper); border-radius: 15px; border: 1px solid var(--rule); min-width: 0; padding: 23px 26px 0; scroll-margin-top: 18px }
-article:target { outline: 2px solid var(--accent); outline-offset: 2px }
-header { align-items: flex-start; justify-content: space-between; flex-wrap: wrap }
-header h2 { font-size: 21px; letter-spacing: -.025em; line-height: 1.35; margin-bottom: 3px }
-header strong { padding: 4px 11px; border-radius: 25px; font-size: 13px; background: var(--chip); color: var(--tone) }
-.unknown,.missing,.mixed,.error,.skip { --tone: var(--gold); --chip: var(--sand) }
-.pass { --tone: var(--green); --chip: var(--mint) }
-.fail { --tone: var(--rust); --chip: var(--peach) }
-.conclusion { font-size: 15px; color: var(--ink); margin: 16px 0 }
-.note { color: var(--gold); margin: 12px 0 }
-table { border-spacing: 0; table-layout: fixed; width: 100%; font-size: 13px }
-th,td { text-align: center; padding: 14px 5px; font-weight: 450; border-bottom: 1px solid var(--rule) }
-th:first-child { text-align: left; width: 42%; padding-left: 0 }
-th small { font-size: 12px; margin-top: 4px }
-thead th { color: var(--sub); padding: 10px 5px; border-top: 1px solid var(--rule); font-weight: 500; font-size: 12px }
-code { font: 500 13px/1.5 ui-monospace,Consolas,monospace }
-.badge { color: var(--tone); font-weight: 600; white-space: nowrap }
-.badge::before { content: '·'; margin-right: 4px }
-.badge.pass::before { content: '✓' }
-.badge.repro { color: var(--accent) }
-.badge.repro::before { content: '✓' }
-.badge.fail::before { content: '×' }
-summary { cursor: pointer; color: var(--accent); padding: 15px 0; font-size: 13px; font-weight: 500 }
-.inside { background: var(--canvas); margin: 0 0 23px; border-radius: 10px; padding: 16px; font-size: 13px }
-ul,ol { list-style: none; padding: 0; margin-top: 10px }
-li { border-top: 1px solid var(--rule); padding: 10px 0 }
-li code { display: block; margin-top: 5px; color: var(--sub); font-size: 12px }
-.metrics { flex-wrap: wrap; gap: 4px 18px; color: var(--sub); margin-top: 4px }
-.metrics b { color: var(--ink) }
-footer { padding: 25px 0 36px; margin-top: 10px; text-align: center }
-@media(max-width:880px) {
-  .layout { display: block }
-  nav { position: static; margin-bottom: 25px }
+body:has(#dark:checked) {
+  color-scheme:dark;
+  --canvas:#101519; --paper:#171e24; --surface:#202830; --nav:#1e3045;
+  --ink:#edf1f5; --sub:#a3b1c1; --faint:#9eaebe; --line:#303a44; --soft:#2a323b;
+  --accent:#a6c7ff; --green:#71deb4; --mint:#143b32; --red:#ff9e86; --peach:#492a27;
+  --amber:#f0c270; --sand:#42321b; --logo:#a7f1ce; --brand:#122f27;
 }
-@media(max-width:570px) {
-  .page { width: calc(100% - 24px) }
-  .brand { padding: 15px 0 }
-  .heading { padding: 21px 0 15px }
-  .totals { gap: 13px; font-size: 13px }
-  article { padding: 17px 14px 0; border-radius: 12px }
-  header h2 { font-size: 18px }
-  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-  tbody,table { display: block }
-  tr { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 1px solid var(--rule); padding: 12px 0 }
-  [data-lanes="3"] tr { grid-template-columns: repeat(3, minmax(0,1fr)) }
-  tbody tr:last-child { border-bottom: 1px solid var(--rule) }
-  th:first-child { grid-column: 1/-1; width: 100%; grid-row: 1; padding: 0 0 12px }
-  td { grid-row: 2; padding: 0; border: none }
-  th { border: none }
-  td:before { content: attr(data-label); display: block; margin: 0 0 6px; font-size: 11px; color: var(--sub) }
-  .badge::before { margin-right: 2px }
-  .inside { padding: 12px }
+*, *:before, *:after { box-sizing:border-box }
+body {
+  background:var(--canvas); color:var(--ink); margin:0; font-size:14px; line-height:1.55;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+h1,h2,h3,h4,p,dl,dd,ol,ul { margin:0 }
+svg { flex:none; vertical-align:middle }
+::selection { background:#bbdfdc; color:#122f27 }
+.wrap { width:min(1160px, calc(100% - 96px)); margin-inline:auto }
+.sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
+label,summary { cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent }
+summary { list-style:none }
+summary::-webkit-details-marker { display:none }
+input:focus-visible + label,summary:focus-visible,.appearance:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:-3px }
+.pass { --tone:var(--green); --tint:var(--mint) }
+.fail { --tone:var(--red); --tint:var(--peach) }
+.unknown { --tone:var(--amber); --tint:var(--sand) }
+
+.mast { border-bottom:1px solid var(--line); background:var(--paper) }
+.mast-inner,.wordmark,.tools,.origin,.manual summary,.appearance,.headline,.metadata,.metadata span,.totals,.totals span,
+.kicker,.source,.end-count,.segments,nav h2,.path-item,.panel-heading,.tabs label,.line-results,.metrics,.flag,.signal,.chip {
+  display:flex; align-items:center
+}
+.mast-inner { height:65px; justify-content:space-between }
+.wordmark { font-size:18px; font-weight:700; letter-spacing:-.7px; gap:10px }
+.mark { color:var(--logo) }
+.tools { gap:8px }
+.origin { color:var(--sub); gap:8px; padding-right:21px; border-right:1px solid var(--line); margin-right:4px; font-size:13px }
+.origin i,.totals i { width:7px; height:7px; border-radius:50%; background:var(--tone) }
+.origin i { background:var(--green); box-shadow:0 0 0 3px var(--mint) }
+.manual { position:relative }
+.appearance,.manual summary { background:var(--paper); justify-content:center; border:1px solid var(--line); border-radius:8px; color:var(--sub); height:34px; gap:6px; padding:0 10px; font-size:13px; font-weight:550 }
+.appearance { width:34px; padding:0; border-color:transparent }
+#dark:checked + svg, #dark:not(:checked) + svg + svg { display:none }
+.manual[open] summary,.manual summary:hover,.appearance:hover { color:var(--ink); background:var(--surface) }
+.manual section { position:absolute; z-index:4; top:44px; right:0; width:min(355px,86vw); padding:21px; background:var(--paper); border:1px solid var(--line); box-shadow:0 15px 40px #0c1d3521; border-radius:14px }
+.manual h2 { font-size:17px }
+.manual p { color:var(--sub); line-height:1.8; font-size:14px; margin-top:10px }
+.headline { justify-content:space-between; gap:12px; flex-wrap:wrap; margin:32px 0 22px }
+h1 { font-size:clamp(25px,2.3vw,31px); line-height:1.3; letter-spacing:-.038em; font-weight:700 }
+.metadata { gap:4px 18px; margin-top:9px; flex-wrap:wrap; color:var(--sub); font-size:13px }
+.metadata span { gap:6px; min-width:0 }
+.metadata svg { color:var(--faint) }
+.totals { gap:24px }
+.totals span { color:var(--sub); font-size:13px; gap:7px }
+.totals b { font:600 17px/1.4 var(--mono); color:var(--ink) }
+
+.banner {
+  --pass:#6be0b3; --fail:#fc997e; --unknown:#bdc7d3;
+  position:relative; isolation:isolate; overflow:hidden; color:#f9fbff;
+  background:radial-gradient(ellipse 63% 190% at 83% -55%,#21494c 0%,#15272f 64%,transparent 100%), #14212b;
+  border-radius:17px; display:grid; grid-template-columns:1fr 48%; align-items:center; gap:36px;
+  padding:30px 44px 31px 36px; margin-bottom:24px;
+}
+.banner:before { content:""; position:absolute; inset:0; z-index:-1; background-image:radial-gradient(#a4cdc52a 1px,transparent 1.2px); background-size:16px 16px; mask-image:linear-gradient(to right,transparent 25%,black 78%) }
+.kicker { color:#98e9ca; gap:7px; font-weight:550; font-size:13px; letter-spacing:.02em }
+.brief h2 { font-size:clamp(25px,2.4vw,33px); line-height:1.33; letter-spacing:-.035em; margin:12px 0 11px; font-weight:650; text-wrap:balance }
+.brief em { color:#ffab92; font-style:normal; white-space:nowrap }
+.brief p { color:#bacbd3; font-size:14px; line-height:1.75; text-wrap:balance }
+.diagram { display:grid; grid-template-columns:29% minmax(50px,1fr) 42%; align-items:center; width:100%; max-width:492px; margin-left:auto; min-width:0 }
+.source,.end { border:1px solid #91adbd4f; background:#20353e; box-shadow:0 3px 8px #04172026; border-radius:12px; min-width:0 }
+.source { flex-direction:column; justify-content:center; text-align:center; gap:4px; padding:16px 5px }
+.source svg { color:#bdcfd8; margin-bottom:4px }
+.source b { font-size:14px; letter-spacing:-.015em; font-weight:600 }
+.source small { font-size:12px; color:#b3c8d2 }
+.fork { width:100%; height:160px; display:block; overflow:visible }
+.fork path { stroke-width:1.7; vector-effect:non-scaling-stroke }
+.ends { display:grid; gap:16px }
+.end { height:72px; padding:10px 16px; display:grid; grid-template-columns:minmax(0,1fr); align-content:center; gap:3px; background:#1b3039 }
+label.end:hover { background:#25454e; border-color:#98e9ca }
+.end-title svg { float:right; margin-top:2px; color:#b1cbd2 }
+.end.pass { border-color:#70dcb454 }
+.end.fail { border-color:#ffac9561 }
+.end-title { font-size:13px; font-weight:500; color:#e8f1f6 }
+.end-count { justify-content:space-between; gap:6px }
+.end-count b { color:#fff; font-family:var(--mono); font-size:22px; line-height:1.2; white-space:nowrap }
+.end-count small { color:#afc2cb; font-size:15px; font-weight:400 }
+.segments { gap:3px; justify-content:flex-end; flex:1; min-width:0; max-width:60% }
+.segments i { height:16px; width:13px; min-width:0; border-radius:3px; background:var(--unknown) }
+.segments .pass { background:var(--pass) }
+.segments .fail { background:repeating-linear-gradient(-55deg,#fc997e,#fc997e 3px,#e37358 3px,#e37358 5px) }
+
+.work { display:grid; grid-template-columns:minmax(255px,27%) minmax(0,1fr); gap:20px; align-items:start }
+.single { grid-template-columns:1fr }
+nav,.panel { border:1px solid var(--line); border-radius:15px; background:var(--paper); box-shadow:0 2px 4px #23263304; min-width:0 }
+nav { padding:9px; position:sticky; top:14px }
+nav h2 { padding:9px 11px 15px; gap:8px; font-size:15px; font-weight:650 }
+nav h2 svg { color:var(--sub) }
+nav h2 small { font:500 12px/20px var(--mono); background:var(--surface); color:var(--sub); min-width:22px; text-align:center; margin-left:auto; padding:0 6px; border-radius:6px }
+.picker { position:relative; overflow:auto; max-height:calc(100vh - 120px); scrollbar-width:thin }
+.path-item { border-radius:10px; gap:11px; padding:13px 10px; margin-bottom:3px; border:1px solid transparent }
+.path-item:last-child { margin-bottom:0 }
+.path-item:hover { background:var(--surface) }
+.choice:checked + label { background:var(--nav); border-color:color-mix(in srgb,var(--accent) 13%,transparent) }
+.item-body { display:grid; gap:2px; min-width:0 }
+.item-body b { font-size:14px; line-height:1.42; font-weight:600; letter-spacing:-.01em }
+.item-body small { color:var(--sub); font-size:12px; line-height:1.5 }
+.path-item > svg { margin-left:auto; opacity:0; color:var(--accent) }
+.choice:checked + label > svg { opacity:1 }
+.signal,.flag { justify-content:center; flex:none; font-size:12px; width:22px; height:22px; border-radius:50%; background:var(--tint); color:var(--tone) }
+.signal svg,.flag svg,.chip svg { width:14px; height:14px; stroke-width:2.6 }
+.choice:checked + label .item-body b { color:var(--accent) }
+.results { min-width:0 }
+.panel { display:none; padding:23px 26px 0 }
+.single .panel { display:block }
+.panel-heading { justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:9px 12px }
+.panel-heading > div { min-width:0 }
+h3 { font-size:20px; line-height:1.45; letter-spacing:-.025em; font-weight:650 }
+.version { font:13px/1.5 var(--mono); color:var(--sub); margin-top:5px }
+.chip { padding:5px 10px; color:var(--tone); background:var(--tint); font-size:12px; font-weight:600; border-radius:7px; gap:5px; line-height:1.4; white-space:nowrap }
+.hint { margin-top:6px; color:var(--sub); font-size:14px }
+.note { margin-top:10px; font-size:13px; padding:7px 11px; color:var(--amber); background:var(--sand); border-radius:7px }
+.tabs { position:relative; display:flex; flex-wrap:wrap; gap:0 23px; margin-top:13px }
+.tabs label { gap:7px; padding:12px 1px; border-bottom:2px solid transparent; margin-bottom:-1px; color:var(--sub); font-size:14px; font-weight:500 }
+.tabs label:hover { color:var(--ink) }
+.tabs input:checked + label { color:var(--accent); border-color:var(--accent); font-weight:600; z-index:1 }
+.tabs section { display:none; width:100%; border-top:1px solid var(--line); min-width:0 }
+.tabs input[id^="matrix"]:checked ~ .checks,.tabs input[id^="log"]:checked ~ .logs { display:block }
+.matrix { border-spacing:0; table-layout:fixed; width:100%; font-size:14px; text-align:center }
+.matrix th,.matrix td { padding:11px 5px; font-weight:500; border-bottom:1px solid var(--soft); line-height:1.45 }
+.matrix th:first-child { text-align:left; padding-left:2px; width:38% }
+.matrix thead th { padding-block:12px; font-size:12px; color:var(--sub) }
+.matrix .flag { margin:auto }
+.matrix tbody tr:hover { background:var(--surface) }
+.line-results { flex-wrap:wrap; gap:7px 24px; padding:17px 0 20px; color:var(--sub); font-size:13px }
+.line-results b { font-weight:550; color:var(--ink) }
+.logs { padding:18px 0 22px; font-size:13px }
+.logs summary { display:flex; align-items:center; gap:6px; color:var(--accent); margin-top:15px; font-weight:550 }
+.logs details[open] summary svg { transform:rotate(45deg) }
+.empty { color:var(--sub); padding:18px 0 }
+dl { font-family:var(--mono); display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; padding:16px; border-radius:10px; background:var(--surface) }
+dt { color:var(--sub) }
+h4 { font-size:14px; font-weight:600; margin:20px 0 7px }
+ul,ol { padding:0; list-style:none }
+li { padding:10px 0; border-top:1px solid var(--line) }
+li strong { display:inline-block; margin-right:12px; font-weight:600 }
+li code { display:block; color:var(--sub); font:12px/1.55 var(--mono); margin-top:4px }
+.metrics { flex-wrap:wrap; gap:4px 18px; color:var(--sub); margin-top:5px }
+.metrics b { color:var(--ink) }
+footer { color:var(--faint); text-align:center; font-size:12px; padding:29px 0 34px }
+@supports not selector(:has(*)) {
+  .work { display:block }
+  .work nav, .appearance { display:none }
+  .work .panel { display:block; margin-bottom:18px }
+}
+@media (max-width:1050px) {
+  .wrap { width:calc(100% - 56px) }
+  .banner { padding:26px 28px; gap:25px }
+  .diagram { grid-template-columns:31% minmax(35px,1fr) 45% }
+  .end { padding:10px 12px }
+  .panel { padding:20px 20px 0 }
+  .work { gap:15px }
+  .matrix th:first-child { width:34% }
+  .matrix { font-size:13px }
+  .totals { gap:15px }
+}
+@media (max-width:860px) {
+  .wrap { width:calc(100% - 40px) }
+  .banner { padding:24px; gap:20px; grid-template-columns:1fr 49% }
+  .end-title,.source b { font-size:12px }
+  .end-title svg { display:none }
+  .end-count b { font-size:19px }
+  .end-count small { font-size:13px }
+  .end-count { gap:5px }
+  .end { padding:10px 9px }
+  .segments { gap:2px }
+  .segments:has(i:nth-child(7)) { display:none }
+  .brief h2 { font-size:23px }
+  .work { display:block }
+  nav { position:static; padding:12px; margin-bottom:16px }
+  nav h2 { font-size:14px; padding:0 2px 10px }
+  .picker { display:flex; overflow-x:auto; gap:7px; scroll-snap-type:x proximity }
+  .path-item { scroll-snap-align:start; border:1px solid var(--line); padding:10px 12px; margin-bottom:0; gap:8px; flex:0 0 auto; max-width:78% }
+  .item-body b { font-size:13px }
+  .path-item > svg { display:none }
+  .signal { width:19px; height:19px }
+  .headline { margin:24px 0 18px }
+  .metadata { font-size:12px; gap:5px 13px }
+  .hint { font-size:13px }
+}
+@media (max-width:710px) {
+  .mast-inner { height:55px }
+  .wordmark { font-size:16px; gap:8px }
+  .mark { width:28px; height:28px }
+  .manual summary { width:32px; border:0; padding:0 }
+  .manual summary span { display:none }
+  .tools { gap:4px }
+  .origin { font-size:12px; padding-right:12px; margin:0 }
+  .headline { align-items:flex-start; flex-direction:column; gap:12px }
+  .totals { gap:21px }
+  .totals span { font-size:12px; gap:6px }
+  .totals b { font-size:15px }
+  .banner { display:flex; flex-direction:column; align-items:stretch; padding:24px; gap:20px; margin-bottom:17px }
+  .banner:before { mask-image:linear-gradient(to bottom,transparent 16%,black) }
+  .brief h2 { font-size:clamp(23px,5.4vw,28px); margin:9px 0 8px }
+  .brief p { font-size:13px; max-width:none; line-height:1.65 }
+  .diagram { max-width:none; grid-template-columns:32% minmax(32px,1fr) 46% }
+  .end { padding:8px 11px }
+  .panel { padding:18px 16px 0 }
+  .matrix th:first-child { width:31% }
+  h3 { font-size:17px }
+  .panel-heading { gap:5px 10px }
+  .tabs { margin-top:8px }
+}
+@media (max-width:540px) {
+  .wrap { width:calc(100% - 30px) }
+  .metadata { gap:4px 12px; margin-top:7px }
+  .headline { margin:20px 0 15px; gap:10px }
+  h1 { font-size:24px }
+  .banner { padding:19px 18px; gap:15px; border-radius:14px }
+  .source { padding:12px 3px; gap:3px }
+  .source small { font-size:11px }
+  .end { padding:8px 10px; height:64px }
+  .end-count b { font-size:18px }
+  .ends { gap:12px }
+  .fork { height:140px }
+  .segments { max-width:48% }
+  .segments i { height:13px; border-radius:2px }
+  .chip { font-size:11px; padding:4px 7px }
+  .matrix thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .matrix,.matrix tbody { display:block }
+  .matrix tr { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); padding:12px 0 13px; row-gap:8px; border-bottom:1px solid var(--line) }
+  .matrix tr th:first-child { grid-column:1/-1; width:100%; padding:0; font-weight:600 }
+  .matrix td,.matrix th { border:0; padding:0 }
+  .matrix td:before { display:block; content:attr(data-label); color:var(--sub); font-size:11px; margin-bottom:6px }
+  .line-results { gap:5px 15px; font-size:12px }
+  .logs dl { font-size:12px; padding:12px; gap:7px 10px }
+  footer { font-size:11px; padding:20px 0 28px }
+  .manual section { right:0; top:40px }
+}
+@media (max-width:370px) {
+  .origin { display:none }
+  .wrap { width:calc(100% - 22px) }
+  .banner { padding:16px 14px }
+  .diagram { grid-template-columns:32% 17% 51% }
+  .end { padding:7px 8px }
+  .source b,.end-title,.matrix td:before { font-size:10.5px }
+  .source small { font-size:10px }
+  .segments { gap:2px }
+  .panel { padding-inline:12px }
 }
 @media print {
-  body { background: white }
-  nav, details, .brand svg { display: none }
-  article { break-inside: avoid; padding-bottom: 20px; margin-bottom: 18px }
-  .layout,main { display: block }
+  @page { margin:12mm }
+  body,body:has(#dark:checked) { --ink:#111; --sub:#333; --faint:#444; --line:#bbb; --soft:#ccc; --paper:white; --surface:#f4f4f4; background:white; color-scheme:light; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .wrap { width:100% }
+  .banner { display:grid; padding:20px; break-inside:avoid }
+  .headline { flex-direction:row }
+  .work,.results,.work .panel,.work .tabs .checks { display:block }
+  .work .panel { break-inside:avoid; margin-bottom:18px }
+  .panel .tabs label,.tools,nav,.work .tabs .logs { display:none !important }
+  .tabs .checks { margin-top:12px }
+  .mast-inner { height:44px }
+  .signal,.flag { print-color-adjust:exact }
 }
-</style>
+
+.work:has(#path-1:checked) .p1,.work:has(#path-3:checked) .p3,.work:has(#path-2:checked) .p2{display:block}</style>
 </head>
 <body>
-<div class="page">
-  <div class="brand"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" aria-hidden="true">
-    <path d="M6 8h20M6 16h20M6 24h20" stroke="currentColor" stroke-width="2.6"/>
-    <circle cx="12" cy="8" r="4"/><circle cx="21" cy="16" r="4"/><circle cx="12" cy="24" r="4"/>
-  </svg> Software Memory <span>演示记录</span></div>
-  <div class="heading">
-    <h1>恢复验收报告</h1>
-    <div class="totals"><span>已恢复 <b>1</b></span><span>有问题 <b>2</b></span><span>待确认 <b>0</b></span></div>
+  <header class="mast"><div class="wrap mast-inner">
+    <div class="wordmark"><svg class="mark" viewBox="0 0 34 34" width="32" height="32" fill="none" aria-hidden="true">
+ <rect x="1" y="1" width="32" height="32" rx="9" fill="currentColor"/>
+ <path d="m8 13 9-5 9 5-9 5-9-5Z" fill="var(--brand)"/><path d="m8 17 9 5 9-5m-18 4 9 5 9-5" stroke="var(--brand)" stroke-width="1.8" stroke-linejoin="round"/></svg>Software Memory</div>
+    <div class="tools">
+      <span class="origin"><i></i>离线示例</span>
+      <label class="appearance" title="切换明暗主题"><input type="checkbox" id="dark" class="sr" aria-label="深色模式"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.6 10.6Z"/></svg><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></label>
+      <details class="manual"><summary aria-label="如何读这份报告"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/></svg><span>说明</span></summary>
+        <section><h2>如何看这份报告</h2>
+        <p>选择对比路径，再看每项检查在哪一步改变。原地升级使用旧现场，重建从备份或清理后的现场开始，新版重走则再次执行触发问题的操作。</p>
+        <p>勾号表示达到了预期。原有故障会在旧版列中显示为失败。未测试和待确认的结果不能证明通过。</p>
+        <p>这是离线快照，切换视图不会运行测试。可用浏览器打印全部路径。</p></section>
+      </details>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="headline"><div><h1>升级验证报告</h1><div class="metadata"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 7.5v9M18 9v1a4 4 0 0 1-4 4H9a3 3 0 0 0-3 3"/></svg>npm · TypeScript</span><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-4l2 2m0-5v5h-5M21 14a9 9 0 0 1-15 4l-2-2m0 5v-5h5"/></svg>每条路径 3 轮</span></div></div><div class="totals"><span class="pass"><i></i>通过<b>1</b></span><span class="fail"><i></i>有问题<b>2</b></span><span class="unknown"><i></i>待确认<b>0</b></span></div></div>
+    <section class="banner">
+      <div class="brief"><div class="kicker"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 7.5v9M18 9v1a4 4 0 0 1-4 4H9a3 3 0 0 0-3 3"/></svg>验证结论</div><h2>有 <em>2 条</em>路径未通过</h2><p>从未通过的路径开始，对照全新项目、原地升级和后续操作的结果。</p></div>
+      <div class="diagram">
+    <div class="source"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"/></svg><b>测试路径</b><small>共 3 条</small></div>
+    <svg class="fork" viewBox="0 0 150 160" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 80H20C70 80 52 36 105 36H150" stroke="var(--fail)"/>
+      <path d="M0 80H20C70 80 52 124 105 124H150" stroke="var(--fail)"/>
+      <circle cx="22" cy="80" r="4.2" fill="#d6e0e2"/><circle cx="140" cy="36" r="3" fill="var(--fail)"/><circle cx="140" cy="124" r="3" fill="var(--fail)"/>
+    </svg>
+    <div class="ends"><div class="end fail">
+    <span class="end-title">原地升级通过</span>
+    <span class="end-count"><b>1<small> / 3</small></b>
+      <span class="segments" aria-hidden="true"><i class="fail"></i><i class="pass"></i><i class="fail"></i></span>
+    </span>
+  </div><div class="end fail">
+    <span class="end-title">重建后通过</span>
+    <span class="end-count"><b>2<small> / 3</small></b>
+      <span class="segments" aria-hidden="true"><i class="fail"></i><i class="pass"></i><i class="pass"></i></span>
+    </span>
+  </div></div>
   </div>
-  <div class="layout">
-    <nav aria-label="案例目录"><h2>案例目录</h2><a class="fail" href="#case-1">
-    <span>npm-11.3.0</span><b>未恢复</b></a><a class="pass" href="#case-2">
-    <span>npm-11.9.0</span><b>已恢复</b></a><a class="fail" href="#case-3">
-    <span>tsc-5.9.3</span><b>仅重建有效</b></a></nav>
-    <main><article id="case-1" class="fail">
-    <header>
-      <div><h2>npm-11.3.0</h2><p>11.2.0 → 11.3.0 · 3 轮</p></div>
-      <strong>未恢复</strong>
-    </header>
-    <p class="conclusion">新项目可以使用，原有项目仍出现相同故障。</p>
+    </section>
+    <div class="work"><nav aria-label="选择一条路径"><h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 7.5v9M18 9v1a4 4 0 0 1-4 4H9a3 3 0 0 0-3 3"/></svg>对比路径<small>3</small></h2><div class="picker"><input class="sr choice" type="radio" name="path" id="path-1" aria-controls="case-1" checked>
+    <label class="path-item fail" for="path-1"><span class="signal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
+      <span class="item-body"><b>npm-11.3.0</b><small>未恢复</small></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </label><input class="sr choice" type="radio" name="path" id="path-3" aria-controls="case-3">
+    <label class="path-item fail" for="path-3"><span class="signal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
+      <span class="item-body"><b>tsc-5.9.3</b><small>仅重建有效</small></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </label><input class="sr choice" type="radio" name="path" id="path-2" aria-controls="case-2">
+    <label class="path-item pass" for="path-2"><span class="signal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+      <span class="item-body"><b>npm-11.9.0</b><small>已恢复</small></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </label></div></nav><div class="results"><article id="case-1" class="panel p1" aria-labelledby="title-1">
+    <div class="panel-heading">
+      <div><h3 id="title-1">npm-11.3.0</h3><p class="version">11.2.0 → 11.3.0</p></div>
+      <span class="chip fail"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>未恢复</span>
+    </div>
+    <p class="hint">新项目正常，原地升级仍出现相同故障。</p>
 
-    <table data-lanes="4"><thead><tr><th scope="col">检查项</th><th scope="col">原始现场</th><th scope="col">全新项目</th><th scope="col">原地恢复</th><th scope="col">重建后</th></tr></thead><tbody><tr><th scope="row"><code>rollup --version</code><small>目标行为</small></th><td data-label="原始现场"><span class="badge repro">已复现</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge fail">失败</span></td><td data-label="重建后"><span class="badge fail">失败</span></td></tr><tr><th scope="row"><code>package.json unchanged</code><small>对照通过</small></th><td data-label="原始现场"><span class="badge pass">通过</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr></tbody></table>
-    <details><summary>查看运行记录</summary><div class="inside">
-    <p>npm/cli#7961 · rollup@4.34.8 · node 24.14.0 · linux-x64 flags → win32-x64</p>
-    <ul><li><b>原始现场</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li><li><b>原地恢复</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li><li><b>重建后</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li></ul>
-    <ol><li><b>原始现场 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>全新项目 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>重建后 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>重建后 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原地恢复 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原地恢复 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原地恢复 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li></ol>
-    </div></details>
-  </article><article id="case-2" class="pass">
-    <header>
-      <div><h2>npm-11.9.0</h2><p>11.2.0 → 11.9.0 · 3 轮</p></div>
-      <strong>已恢复</strong>
-    </header>
-    <p class="conclusion">新项目和原有项目均通过检查。</p>
+    <div class="tabs">
+      <input type="radio" class="sr" name="view-1" id="matrix-1" checked><label for="matrix-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 10v10"/></svg>检查结果</label>
+      <input type="radio" class="sr" name="view-1" id="log-1"><label for="log-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 6 6-6 6m9-1h7"/></svg>运行记录</label>
+      <section class="checks"><table class="matrix" style="--cols:4">
+    <thead><tr><th scope="col">检查项</th><th scope="col">旧版</th><th scope="col">全新</th><th scope="col">升级</th><th scope="col">重建</th></tr></thead><tbody><tr><th scope="row" title="rollup --version">Rollup 正常启动</th><td data-label="旧版"><span class="flag fail" title="失败"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="sr">失败</span></span></td><td data-label="全新"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="升级"><span class="flag fail" title="失败"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="sr">失败</span></span></td><td data-label="重建"><span class="flag fail" title="失败"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="sr">失败</span></span></td></tr><tr><th scope="row" title="package.json unchanged">package.json 不变</th><td data-label="旧版"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="全新"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="升级"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="重建"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td></tr></tbody></table><div class="line-results">
+    <span>恢复检查 · <b>未恢复</b></span>
+    <span>新版重走 · <b>未测试</b></span>
+  </div></section>
+      <section class="logs"><dl><dt>案例</dt><dd>npm-11.3.0</dd><dt>来源</dt><dd>npm/cli#7961 · rollup@4.34.8</dd><dt>环境</dt><dd>node 24.14.0 · linux-x64 flags → win32-x64</dd><dt>旧版</dt><dd>11.2.0</dd><dt>候选</dt><dd>11.3.0</dd></dl>
+    <details><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>原始检查名</summary><ul><li><code>rollup --version</code></li><li><code>package.json unchanged</code></li></ul></details>
+    <h4>失败与异常</h4><ul><li><strong>旧版</strong>rollup --version<code>missing-rollup-win32-x64-msvc</code></li><li><strong>升级</strong>rollup --version<code>missing-rollup-win32-x64-msvc</code></li><li><strong>重建</strong>rollup --version<code>missing-rollup-win32-x64-msvc</code></li></ul>
+    <h4>逐轮指标</h4><ol><li><strong>第 1 轮 · 旧版</strong><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 1 轮 · 全新</strong><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 1 轮 · 升级</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 1 轮 · 重建</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 2 轮 · 旧版</strong><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 2 轮 · 全新</strong><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 2 轮 · 升级</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 2 轮 · 重建</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 3 轮 · 旧版</strong><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 3 轮 · 全新</strong><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 3 轮 · 升级</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 3 轮 · 重建</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li></ol></section>
+    </div>
+  </article><article id="case-3" class="panel p3" aria-labelledby="title-3">
+    <div class="panel-heading">
+      <div><h3 id="title-3">tsc-5.9.3</h3><p class="version">同版重试 · 5.9.3</p></div>
+      <span class="chip fail"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>仅重建有效</span>
+    </div>
+    <p class="hint">原地升级后仍有故障，按记录中的步骤重建后才通过。</p>
 
-    <table data-lanes="4"><thead><tr><th scope="col">检查项</th><th scope="col">原始现场</th><th scope="col">全新项目</th><th scope="col">原地恢复</th><th scope="col">重建后</th></tr></thead><tbody><tr><th scope="row"><code>rollup --version</code><small>目标行为</small></th><td data-label="原始现场"><span class="badge repro">已复现</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr><tr><th scope="row"><code>package.json unchanged</code><small>对照通过</small></th><td data-label="原始现场"><span class="badge pass">通过</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr></tbody></table>
-    <details><summary>查看运行记录</summary><div class="inside">
-    <p>npm/cli#7961 · rollup@4.34.8 · node 24.14.0 · linux-x64 flags → win32-x64</p>
-    <ul><li><b>原始现场</b> · rollup --version <code>missing-rollup-win32-x64-msvc</code></li></ul>
-    <ol><li><b>原始现场 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>原始现场 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><b>全新项目 · 第 1 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 2 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>全新项目 · 第 3 轮</b><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>重建后 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>原地恢复 · 第 1 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>原地恢复 · 第 2 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><b>原地恢复 · 第 3 轮</b><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li></ol>
-    </div></details>
-  </article><article id="case-3" class="fail">
-    <header>
-      <div><h2>tsc-5.9.3</h2><p>同版对照 · 5.9.3 · 3 轮</p></div>
-      <strong>仅重建有效</strong>
-    </header>
-    <p class="conclusion">原地恢复仍然失败，重建后同一项检查可以通过。</p>
+    <div class="tabs">
+      <input type="radio" class="sr" name="view-3" id="matrix-3" checked><label for="matrix-3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 10v10"/></svg>检查结果</label>
+      <input type="radio" class="sr" name="view-3" id="log-3"><label for="log-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 6 6-6 6m9-1h7"/></svg>运行记录</label>
+      <section class="checks"><table class="matrix" style="--cols:4">
+    <thead><tr><th scope="col">检查项</th><th scope="col">旧版</th><th scope="col">全新</th><th scope="col">升级</th><th scope="col">重建</th></tr></thead><tbody><tr><th scope="row" title="entry point runs after tsc --build">构建入口可以运行</th><td data-label="旧版"><span class="flag fail" title="失败"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="sr">失败</span></span></td><td data-label="全新"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="升级"><span class="flag fail" title="失败"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="sr">失败</span></span></td><td data-label="重建"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td></tr><tr><th scope="row" title="the TypeScript source is intact">TypeScript 源码不变</th><td data-label="旧版"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="全新"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="升级"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="重建"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td></tr></tbody></table><div class="line-results">
+    <span>恢复检查 · <b>未恢复</b></span>
+    <span>新版重走 · <b>未测试</b></span>
+  </div></section>
+      <section class="logs"><dl><dt>案例</dt><dd>tsc-5.9.3</dd><dt>来源</dt><dd>node:test/35d68ca4c24c7e7ef6f548fe4d57b712e9e4a8ad18420c7d99a3d652e80cbedc</dd><dt>环境</dt><dd>node 24.14.0 · win32-x64</dd><dt>旧版</dt><dd>5.9.3</dd><dt>候选</dt><dd>5.9.3</dd></dl>
+    <details><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>原始检查名</summary><ul><li><code>entry point runs after tsc --build</code></li><li><code>the TypeScript source is intact</code></li></ul></details>
+    <h4>失败与异常</h4><ul><li><strong>旧版</strong>entry point runs after tsc --build<code>assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd</code></li><li><strong>升级</strong>entry point runs after tsc --build<code>assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd</code></li></ul>
+    </section>
+    </div>
+  </article><article id="case-2" class="panel p2" aria-labelledby="title-2">
+    <div class="panel-heading">
+      <div><h3 id="title-2">npm-11.9.0</h3><p class="version">11.2.0 → 11.9.0</p></div>
+      <span class="chip pass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>已恢复</span>
+    </div>
+    <p class="hint">新项目和已有项目都通过了恢复检查。</p>
 
-    <table data-lanes="4"><thead><tr><th scope="col">检查项</th><th scope="col">原始现场</th><th scope="col">全新项目</th><th scope="col">原地恢复</th><th scope="col">重建后</th></tr></thead><tbody><tr><th scope="row"><code>entry point runs after tsc --build</code><small>目标行为</small></th><td data-label="原始现场"><span class="badge repro">已复现</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge fail">失败</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr><tr><th scope="row"><code>the TypeScript source is intact</code><small>对照通过</small></th><td data-label="原始现场"><span class="badge pass">通过</span></td><td data-label="全新项目"><span class="badge pass">通过</span></td><td data-label="原地恢复"><span class="badge pass">通过</span></td><td data-label="重建后"><span class="badge pass">通过</span></td></tr></tbody></table>
-    <details><summary>查看运行记录</summary><div class="inside">
-    <p>node:test/35d68ca4c24c7e7ef6f548fe4d57b712e9e4a8ad18420c7d99a3d652e80cbedc · node 24.14.0 · win32-x64</p>
-    <ul><li><b>原始现场</b> · entry point runs after tsc --build <code>assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd</code></li><li><b>原地恢复</b> · entry point runs after tsc --build <code>assert-32ba283a5e2f090f4ed9763c4acdb527fd688c5d98c929af3f5f0a545ac40cbd</code></li></ul>
-
-    </div></details>
-  </article></main>
-  </div>
-  <footer>报告根据已保存的测试记录生成。结论只覆盖所列版本、环境和检查项。</footer>
-</div>
+    <div class="tabs">
+      <input type="radio" class="sr" name="view-2" id="matrix-2" checked><label for="matrix-2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 10v10"/></svg>检查结果</label>
+      <input type="radio" class="sr" name="view-2" id="log-2"><label for="log-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 6 6-6 6m9-1h7"/></svg>运行记录</label>
+      <section class="checks"><table class="matrix" style="--cols:4">
+    <thead><tr><th scope="col">检查项</th><th scope="col">旧版</th><th scope="col">全新</th><th scope="col">升级</th><th scope="col">重建</th></tr></thead><tbody><tr><th scope="row" title="rollup --version">Rollup 正常启动</th><td data-label="旧版"><span class="flag fail" title="失败"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span class="sr">失败</span></span></td><td data-label="全新"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="升级"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="重建"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td></tr><tr><th scope="row" title="package.json unchanged">package.json 不变</th><td data-label="旧版"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="全新"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="升级"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td><td data-label="重建"><span class="flag pass" title="通过"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span class="sr">通过</span></span></td></tr></tbody></table><div class="line-results">
+    <span>恢复检查 · <b>已恢复</b></span>
+    <span>新版重走 · <b>未测试</b></span>
+  </div></section>
+      <section class="logs"><dl><dt>案例</dt><dd>npm-11.9.0</dd><dt>来源</dt><dd>npm/cli#7961 · rollup@4.34.8</dd><dt>环境</dt><dd>node 24.14.0 · linux-x64 flags → win32-x64</dd><dt>旧版</dt><dd>11.2.0</dd><dt>候选</dt><dd>11.9.0</dd></dl>
+    <details><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>原始检查名</summary><ul><li><code>rollup --version</code></li><li><code>package.json unchanged</code></li></ul></details>
+    <h4>失败与异常</h4><ul><li><strong>旧版</strong>rollup --version<code>missing-rollup-win32-x64-msvc</code></li></ul>
+    <h4>逐轮指标</h4><ol><li><strong>第 1 轮 · 旧版</strong><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 1 轮 · 全新</strong><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 1 轮 · 升级</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 1 轮 · 重建</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 2 轮 · 旧版</strong><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 2 轮 · 全新</strong><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 2 轮 · 升级</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 2 轮 · 重建</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 3 轮 · 旧版</strong><div class="metrics"><span>平台包条目 <b>1</b></span><span>包含本机包 <b>否</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>1</b></span></div></li><li><strong>第 3 轮 · 全新</strong><div class="metrics"><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 3 轮 · 升级</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li><li><strong>第 3 轮 · 重建</strong><div class="metrics"><span>升级前条目 <b>1</b></span><span>平台包条目 <b>19</b></span><span>包含本机包 <b>是</b></span><span>安装退出码 <b>0</b></span><span>npm ci 退出码 <b>0</b></span><span>启动退出码 <b>0</b></span></div></li></ol></section>
+    </div>
+  </article></div></div>
+    <footer>Software Memory · 结论仅覆盖所列版本、环境与检查项。</footer>
+  </main>
 </body>
 </html>

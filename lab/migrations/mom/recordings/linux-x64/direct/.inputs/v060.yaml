@@ -1,0 +1,16 @@
+version: "1"
+runtime: claude
+user:
+    language: pt
+    mode: concise
+    autonomy: balanced
+    default_profile: general-manager
+kb:
+    auto_propagate: true
+    wrap_up: prompt
+    stale_threshold: 21d
+specialists:
+    orchestrator_model: opus
+    default_model: sonnet
+    simple_task_model: haiku
+    validation: always

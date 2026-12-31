@@ -1,12 +1,21 @@
+import { kept, knownMigration, laneVerdict, overall } from './report-view.mjs'
+
 const titles = {
   'recovered': 'Recovered',
   'not-fixed': 'Still fails on a new project',
   'still-broken': 'Still broken on existing projects',
   'regression': 'Regression',
+  'recurred': 'Original failure recurred',
+  'pass': 'Passed',
+  'preserved': 'Preserved',
+  'not-tested': 'Not tested',
+  'rebuildOnly': 'Rebuild required',
+  'rebuildFailed': 'Rebuild failed',
+  'partial': 'Mixed failures',
   'inconclusive': 'Inconclusive',
   'guard-ok': 'Preserved'
 }
-const names = { before: 'Old state', clean: 'New project', upgrade: 'In place', rebuild: 'Rebuilt' }
+const names = { before: 'Old state', clean: 'New project', upgrade: 'In place', rebuild: 'Rebuilt', repeat: 'Repeat' }
 
 export function summary(result) {
   const unknown = result.checks.filter(c => c.outcome === 'inconclusive').length
@@ -15,7 +24,7 @@ export function summary(result) {
 }
 
 export function explain(c) {
-  if (c.reason) return c.reason
+  if (c.reason && c.outcome === 'inconclusive') return c.reason
   if (c.rebuildOnly) return 'Only rebuilding worked. In-place recovery failed.'
   if (c.rebuildFailed) return 'In-place recovery worked. Rebuilding failed.'
   return titles[c.outcome]
@@ -47,6 +56,10 @@ function human(result, markdown) {
   if (result.from && result.to) {
     lines.push(`${escape(result.from)} → ${escape(result.to)} · ${result.rounds} ${result.rounds === 1 ? 'round' : 'rounds'}`)
   }
+  if (result.repeat) {
+    const label = result.expect === 'preserved' ? 'Preservation' : 'Recovery'
+    lines.push(`${label} · ${titles[result.recovery]}    Full sequence on candidate · ${titles[result.repeat]}`)
+  }
   for (const reason of result.reasons) lines.push('- ' + escape(reason))
   if (result.checks.length) {
     const rows = [['Check', ...result.lanes.map(l => names[l]), 'Result']]
@@ -61,6 +74,9 @@ function human(result, markdown) {
     }
     lines.push(grid(rows, markdown))
     for (const line of signatures) lines.push(escape(line))
+    for (const c of result.checks) {
+      if (c.reason && c.outcome !== 'inconclusive') lines.push(escape(c.name + ' · ' + c.reason))
+    }
   }
   if (result.measurements?.length) {
     const fields = [...new Set(result.measurements.flatMap(m => Object.keys(m.metrics)))]
@@ -77,12 +93,44 @@ function human(result, markdown) {
   return lines.join(markdown ? '\n\n' : '\n')
 }
 
+function overview(report) {
+  const { cases } = report
+  const demo = report.mode === 'demo'
+  const migration = report.example === 'migration'
+  const counts = [0, 1, 2].map(n => cases.filter(c => c.exitCode === n).length)
+  const parts = [`Software Memory  /  ${demo ? 'Offline example' : 'Upgrade checks'}`]
+  if (migration && knownMigration(cases)) {
+    parts.push('The patch kept 4/4 settings from the original file. After v0.7.0 saved it, only 1/4 survived.')
+  }
+  const result = c => titles[overall(c)]
+  const mark = (c, l) => !c.lanes?.includes(l) ? '—' : ({ pass: 'pass', fail: 'FAIL', unknown: '?' })[laneVerdict(c, l)]
+  const headers = ['Case', migration ? 'Kept' : 'Clean', 'Upgrade', 'Rebuild', 'Repeat', 'Result']
+  const rows = cases.map(c => {
+    const n = migration ? kept(c) : null
+    return [c.name, migration ? (n === null ? '?' : n + '/4') : mark(c, 'clean'),
+      mark(c, 'upgrade'), mark(c, 'rebuild'), mark(c, 'repeat'), result(c)]
+  })
+  parts.push(grid([headers, ...rows], false))
+  parts.push(`${counts[0]} passed  ·  ${counts[1]} failed  ·  ${counts[2]} inconclusive`)
+  if (demo) parts.push(`Recorded examples. To inspect each check, run\n  node memory.mjs demo${migration ? ' migration' : ''} --format text`)
+  return parts.join('\n\n')
+}
+
 export function render(report, format) {
   if (format === 'json') return JSON.stringify(report, null, 2)
+  if (format === 'summary') return overview(report)
   const markdown = format === 'markdown'
   const heading = report.mode === 'demo'
     ? 'Software Memory · recorded example (no commands executed)'
     : 'Software Memory · saved evidence'
   const intro = [markdown ? '# ' + heading : heading]
+  if (report.example === 'migration') {
+    intro.push('Can a fix recover settings after another version has saved the file?')
+    intro.push('The original YAML came from v0.5.0 or v0.6.0. In the third case, v0.7.0 read and saved it before the fix. Rebuilt uses the original backup.')
+    intro.push(grid([['Path', 'Settings kept on upgrade', 'Verdict'], ...report.cases.map(c => {
+      const n = kept(c)
+      return [c.name, n === null ? '—' : n + '/4', summary(c)]
+    })], markdown))
+  }
   return [...intro, ...report.cases.map(result => human(result, markdown))].join('\n\n')
 }

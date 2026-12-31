@@ -1,7 +1,7 @@
 {
   "name": "software-memory",
-  "version": "0.1.0",
-  "description": "Compare the same regression on a broken, fresh and upgraded installation.",
+  "version": "0.2.0-preview",
+  "description": "Check whether upgrades preserve existing behaviour, recover old state and prevent the same failure from returning.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/shenwen2000/software-memory.git" },
   "private": true,
@@ -10,6 +10,8 @@
   "bin": { "memory": "./memory.mjs" },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "demo": "node memory.mjs demo"
+    "test:records": "node --test lab/recordings.test.mjs lab/migrations/mom/recordings.test.mjs lab/migrations/probes/recordings.test.mjs lab/transfer/recordings.test.mjs",
+    "demo": "node memory.mjs demo",
+    "demo:migration": "node memory.mjs demo migration"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "lane": "repeat",
+  "round": 3,
+  "version": "18.3.0",
+  "report": {
+    "source": "stylelint/stylelint#9713 · release · 3adecfc1849723c3dd7ba7b69e9be922725f8701b05e8cfec84871737723c2e5",
+    "runtime": "node 24.16.0 · win32-x64",
+    "tests": [
+      {
+        "name": "an undefined --brand variable is reported",
+        "status": "pass"
+      },
+      {
+        "name": "other project inputs preserved",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 2,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "eslint-source",
+  "round": 3,
+  "source": "eslint/eslint#21448 · source · 765d6ef8c6c2104566349187e84107ce6f7c1b857b78befcc3d8c1227df99d42",
+  "runtime": "node 24.16.0 · win32-x64",
+  "versions": [
+    "1a62ad452b1d7e5aa7bd523ea5c8f438d8a3f3e0",
+    "5eb4e484b362db288e27ba3c2414ac306687fedf"
+  ],
+  "controls": {
+    "parentCold": {
+      "cliExit": 1,
+      "hadCache": false,
+      "targetMet": true,
+      "preserved": true
+    },
+    "candidateWarm": {
+      "cliExit": 1,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

@@ -4,12 +4,12 @@ import { readExperiment } from './assess.mjs'
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     'min-rounds': { type: 'string', default: '1' }, json: { type: 'boolean' },
-    only: { type: 'string' }, mode: { type: 'string' }
+    only: { type: 'string' }, mode: { type: 'string' }, 'save-repeat': { type: 'boolean' }
   } })
   if (positionals.length !== 1 || !/^(?:[1-9]|10)$/.test(values['min-rounds'])) {
-    throw new Error('Expected <directory> [--min-rounds 1..10] [--only project] [--mode source|release|all] [--json]')
+    throw new Error('Expected <directory> [--min-rounds 1..10] [--only project] [--mode source|release|all] [--json] [--save-repeat]')
   }
-  const rows = await readExperiment(positionals[0], { ...values, minRounds: Number(values['min-rounds']) })
+  const rows = await readExperiment(positionals[0], { ...values, saveRepeat: values['save-repeat'], minRounds: Number(values['min-rounds']) })
   if (values.json) console.log(JSON.stringify(rows, null, 2))
   else {
     console.log(rows[0].runtime, '· rounds per case', rows[0].rounds)

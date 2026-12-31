@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "lane": "clean",
+  "round": 1,
+  "version": "fba870578539f2372e0dfa270bbe007883678782",
+  "report": {
+    "source": "CanastaWiki/Canasta-CLI#938 · 3180de3e92d3b30e4733f819c7641e0de62f54a17ced5dd046c1119bb1630795",
+    "runtime": "Python 3.12.16 Windows",
+    "tests": [
+      {
+        "name": "unrelated directory left alone",
+        "status": "pass"
+      },
+      {
+        "name": "declared wiki selected",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "selected": 1
+    }
+  }
+}

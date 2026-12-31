@@ -11,7 +11,7 @@ For a shorter first run, compare only the published Prettier versions. This skip
 ```sh
 node lab/upstream/prepare.mjs lab/.runs/releases --mode release
 node lab/upstream/replay.mjs --store lab/.runs/releases --only prettier --mode release --out lab/.runs/prettier
-node lab/upstream/report.mjs lab/.runs/prettier --only prettier --mode release
+node lab/upstream/report.mjs lab/.runs/prettier --only prettier --mode release --save-repeat
 ```
 
 For the full nine comparisons, including the three Git revision pairs, use a separate store.
@@ -19,7 +19,7 @@ For the full nine comparisons, including the three Git revision pairs, use a sep
 ```sh
 node lab/upstream/prepare.mjs
 node lab/upstream/replay.mjs --out lab/.runs/cache-check --rounds 3
-node lab/upstream/report.mjs lab/.runs/cache-check --min-rounds 3
+node lab/upstream/report.mjs lab/.runs/cache-check --min-rounds 3 --save-repeat
 ```
 
 The full preparation needs GitHub and the npm registry. It creates a new store at `lab/.runs/upstream`. To choose a different location, use `prepare.mjs <new-store>` and `replay.mjs --store <store>`. Every replay needs a new output directory. Use `--rounds 1` for an initial smoke test. All three commands accept `--only eslint|stylelint|prettier` and `--mode source|release`. The preparation selector limits source downloads. Replay and report must use the same selection.
@@ -46,7 +46,9 @@ Each of those PRs already contains a test for the behaviour on a single version.
 4. **Rebuild** restores the saved post-failure bytes and timestamps at that same path, removes only the tool cache, then retries the candidate.
 5. **Repeat** starts over with the candidate, including the original warm-up and edit. A version bump may rescue a user while the original sequence still fails on a new project.
 
-`before`, `clean`, `upgrade` and `rebuild` are ordinary Software Memory receipts. Inspect one case with `node memory.mjs verify lab/.runs/cache-check/prettier-source --min-rounds 3`. The additional control observations live in `.controls/` next to the case directories. Keep that hidden directory when copying a run. The normal `verify` and `history` commands judge recovery only. Use `report.mjs` for both questions.
+Replay writes `before`, `clean`, `upgrade` and `rebuild` plus the raw controls under `.controls/`. Keep that hidden directory when copying a run. The report command checks both recovery and recurrence even without writing anything. `--save-repeat` verifies every selected case, then exposes each `candidateWarm` observation as a standard `repeat` receipt. The export is safe to repeat and refuses conflicting receipts. It collects no additional measurements.
+
+After export, inspect a single case with `node memory.mjs verify lab/.runs/cache-check/prettier-version-control --min-rounds 3 --require-repeat`. Expect exit 1 due to recurrence on the candidate. Without export, the general CLI only sees the original paths. Keep `--require-repeat` to prevent passing a case with no repeat data.
 
 A successful replay exits 0 when it collects all observations. A failed setup or an unexpected diagnostic produces incomplete evidence. The report returns 0 for passing recovery and repeat checks, 1 for a reproducible failure and 2 for an incomplete or incompatible experiment. An intentionally unfixed pair is included in the release set, so a complete experiment is expected to show a failure. Use `--json` for exact revisions and the separate controls.
 

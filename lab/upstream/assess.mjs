@@ -3,7 +3,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { lstat, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { loadJSON, loadCase, caseNames } from '../../src/evidence.mjs'
+import { loadJSON, loadCase, caseNames, receipt, saveReceipt } from '../../src/evidence.mjs'
 import { evaluate } from '../../src/evaluate.mjs'
 import { expectations } from './contract.mjs'
 import { projects, casesFor, identityFor } from './projects.mjs'
@@ -21,16 +21,32 @@ function checkMetrics(name, m, cache) {
   requireThat(m.cliExit === exit, 'The exit code disagrees with the measured behaviour')
 }
 
+// The raw harness already ran the entire sequence. Expose that observation to
+// the general CLI without changing a byte of the versioned harness or inputs.
+function repeatReceipt(plan, control) {
+  const [goal, signature] = expectations[plan.project.name]
+  const metrics = control.controls.candidateWarm
+  return receipt({
+    lane: 'repeat', version: plan.pair[1], round: control.round,
+    report: { source: control.source, runtime: control.runtime, metrics, tests: [
+      { name: goal, ...(metrics.targetMet ? { status: 'pass' } : { status: 'fail', signature }) },
+      { name: 'other project inputs preserved', ...(metrics.preserved ? { status: 'pass' } :
+        { status: 'fail', signature: 'changed-input' }) }
+    ] }
+  })
+}
+
 export function assess(plan, records, controls, minRounds = 1) {
   const { id, project: { name }, pair } = plan
-  const result = evaluate(records, { minRounds })
+  const original = records.filter(r => r.lane !== 'repeat')
+  const result = evaluate(original, { minRounds })
   const { from, to, runtime, source, rounds, outcome } = result
   requireThat(!result.reasons.length && outcome !== 'inconclusive' &&
     result.checks.every(c => c.outcome !== 'inconclusive'), 'Incomplete or inconsistent observations')
   requireThat(result.lanes.length === 4 && controls.length === rounds, 'Missing rebuild or control')
   requireThat(isDeepStrictEqual([from, to], pair) && source === identityFor(plan), 'Different case, harness or lockfile')
   const [goal, signature] = expectations[name]
-  for (const { lane, report } of records) {
+  for (const { lane, report } of original) {
     const m = report.metrics
     checkMetrics(name, m, lane === 'before' || lane === 'upgrade')
     requireThat(isDeepStrictEqual(report.tests, [
@@ -59,6 +75,15 @@ export function assess(plan, records, controls, minRounds = 1) {
     repeats.push(c.candidateWarm)
   }
   requireThat(repeats.every(m => isDeepStrictEqual(m, repeats[0])), 'The repeated sequence is unstable')
+  const saved = records.filter(r => r.lane === 'repeat')
+  if (saved.length) {
+    requireThat(saved.length === rounds && saved.every(r => controls[r.round - 1] &&
+      isDeepStrictEqual(r, repeatReceipt(plan, controls[r.round - 1]))), 'Repeat differs from control')
+    const combined = evaluate(records, { minRounds, requireRepeat: true })
+    requireThat(combined.recovery === outcome && combined.repeat !== 'inconclusive' &&
+      (combined.repeat === 'pass') === (repeats[0].targetMet && repeats[0].preserved),
+      'Repeat result does not agree with control')
+  }
   const again = repeats[0].targetMet && repeats[0].preserved
   const passed = lane => records.filter(r => r.lane === lane).every(r =>
     r.report.metrics.targetMet && r.report.metrics.preserved)
@@ -69,7 +94,7 @@ export function assess(plan, records, controls, minRounds = 1) {
   }
 }
 
-export async function readExperiment(dir, { only, mode = 'all', minRounds = 1 } = {}) {
+export async function readExperiment(dir, { only, mode = 'all', minRounds = 1, saveRepeat = false } = {}) {
   requireThat(Number.isInteger(minRounds) && minRounds >= 1 && minRounds <= 10, 'Expected --min-rounds 1..10')
   requireThat(['all', 'source', 'release'].includes(mode), 'Unknown mode')
   const plans = projects.filter(p => only === undefined || p.name === only).flatMap(casesFor)
@@ -80,6 +105,7 @@ export async function readExperiment(dir, { only, mode = 'all', minRounds = 1 } 
   requireThat((await lstat(folder)).isDirectory(), 'Expected a controls directory')
   const files = new Set(await readdir(folder))
   const rows = []
+  const pending = []
   for (const plan of plans) {
     const records = await loadCase(join(dir, plan.id))
     const rounds = new Set(records.map(r => r.round)).size
@@ -90,6 +116,15 @@ export async function readExperiment(dir, { only, mode = 'all', minRounds = 1 } 
       controls.push(await loadJSON(join(folder, file)))
     }
     try {
+      if (saveRepeat) {
+        const existing = new Set(records.filter(r => r.lane === 'repeat').map(r => r.round))
+        for (const c of controls) {
+          if (existing.has(c.round)) continue
+          const record = repeatReceipt(plan, c)
+          records.push(record)
+          pending.push([join(dir, plan.id), record])
+        }
+      }
       rows.push(assess(plan, records, controls, minRounds))
     } catch (error) {
       throw new Error(plan.id + ' — ' + error.message)
@@ -98,5 +133,8 @@ export async function readExperiment(dir, { only, mode = 'all', minRounds = 1 } 
   requireThat(!files.size, 'Unexpected control files')
   requireThat(rows.every(row => row.runtime === rows[0].runtime && row.rounds === rows[0].rounds),
     'Mixed environments or round counts')
+  // Validate all cases before the first write. Exclusive writes also allow
+  // restarting an interrupted export without replacing previous receipts.
+  for (const [path, record] of pending) await saveReceipt(path, record)
   return rows
 }

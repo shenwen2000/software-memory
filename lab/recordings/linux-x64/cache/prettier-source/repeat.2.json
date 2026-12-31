@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "lane": "repeat",
+  "round": 2,
+  "version": "fe040aeef90c7fc3db4514b92275e61cc5dd3b99",
+  "report": {
+    "source": "prettier/prettier#18029 · source · b147d46d5b5b341a6682ce72a9804feeda5687c4a1b2f5eb3258d99464356435",
+    "runtime": "node 24.16.0 · linux-x64",
+    "tests": [
+      {
+        "name": "the restored file is formatted",
+        "status": "pass"
+      },
+      {
+        "name": "other project inputs preserved",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 0,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

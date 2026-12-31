@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "lane": "rebuild",
+  "round": 3,
+  "version": "5.9.3",
+  "from": "5.9.3",
+  "report": {
+    "source": "node:test/fea0b50aa20c8f53fb7c56e8bd938ed85057baad0edd248f896f21b328282813",
+    "runtime": "node 24.16.0 · win32-x64",
+    "tests": [
+      {
+        "name": "entry point runs after tsc --build",
+        "status": "pass"
+      },
+      {
+        "name": "the TypeScript source is intact",
+        "status": "pass"
+      }
+    ]
+  }
+}

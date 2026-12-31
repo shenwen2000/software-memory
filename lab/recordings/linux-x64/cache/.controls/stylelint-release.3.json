@@ -1,0 +1,24 @@
+{
+  "id": "stylelint-release",
+  "round": 3,
+  "source": "stylelint/stylelint#9713 · release · 3adecfc1849723c3dd7ba7b69e9be922725f8701b05e8cfec84871737723c2e5",
+  "runtime": "node 24.16.0 · linux-x64",
+  "versions": [
+    "18.2.0",
+    "18.3.0"
+  ],
+  "controls": {
+    "parentCold": {
+      "cliExit": 2,
+      "hadCache": false,
+      "targetMet": true,
+      "preserved": true
+    },
+    "candidateWarm": {
+      "cliExit": 2,
+      "hadCache": true,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

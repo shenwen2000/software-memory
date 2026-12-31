@@ -1,0 +1,50 @@
+// The preparation step only substitutes the Go package path and the exported
+// field name. All parsing, migration and serialization stay in upstream code.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+
+	"memory.local/mom/UPSTREAM"
+)
+
+func main() {
+	if len(os.Args) != 3 {
+		panic("expected operation and workspace")
+	}
+	dir := os.Args[2]
+	switch os.Args[1] {
+	case "write", "write-empty-language":
+		c := config.Default()
+		c.PREFERENCES.Language = "pt"
+		if os.Args[1] == "write-empty-language" {
+			c.PREFERENCES.Language = ""
+		}
+		c.PREFERENCES.Mode = "concise"
+		c.PREFERENCES.Autonomy = "balanced"
+		c.KB.StaleThreshold = "21d"
+		if err := config.Save(dir, &c); err != nil {
+			panic(err)
+		}
+	case "read", "resave":
+		c, err := config.Load(dir)
+		if err != nil {
+			panic(err)
+		}
+		if os.Args[1] == "resave" {
+			if err := config.Save(dir, c); err != nil {
+				panic(err)
+			}
+			return
+		}
+		data, err := json.Marshal([]string{c.PREFERENCES.Language, c.PREFERENCES.Mode, c.PREFERENCES.Autonomy, c.KB.StaleThreshold})
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println(string(data))
+	default:
+		panic("unknown operation")
+	}
+}

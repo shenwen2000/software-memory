@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "lane": "clean",
+  "round": 1,
+  "version": "11.3.0",
+  "report": {
+    "source": "npm/cli#7961 · rollup@4.34.8",
+    "runtime": "node 24.16.0 · linux-x64 flags → win32-x64",
+    "tests": [
+      {
+        "name": "package.json unchanged",
+        "status": "pass"
+      },
+      {
+        "name": "rollup --version",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "platformEntries": 19,
+      "hasHostPackage": true,
+      "installExit": 0,
+      "ciExit": 0,
+      "launchExit": 0
+    }
+  }
+}

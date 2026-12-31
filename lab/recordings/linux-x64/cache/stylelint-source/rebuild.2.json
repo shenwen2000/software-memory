@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "lane": "rebuild",
+  "round": 2,
+  "version": "b12c07dbaea492fede25bdf55eb5292774b7539c",
+  "from": "02f81bf67fe4f4b388ef1f87d66839d39269d57c",
+  "report": {
+    "source": "stylelint/stylelint#9713 · source · 7c3ea1cb748faa22f4f3733c0b5322f01cf81badf75e1fbadd616dd1e3d7cd48",
+    "runtime": "node 24.16.0 · linux-x64",
+    "tests": [
+      {
+        "name": "an undefined --brand variable is reported",
+        "status": "pass"
+      },
+      {
+        "name": "other project inputs preserved",
+        "status": "pass"
+      }
+    ],
+    "metrics": {
+      "cliExit": 2,
+      "hadCache": false,
+      "targetMet": true,
+      "preserved": true
+    }
+  }
+}

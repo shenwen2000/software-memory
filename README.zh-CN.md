@@ -1,21 +1,27 @@
 # Software Memory
 
-**一个修复能让已经出错的项目恢复吗？** 在原有测试里核对三个现场。旧版先重现故障，新版从空目录验证正常，最后让新版直接接手出现过故障的目录。可再加一次重建，区分自动恢复和手工处理。
+**出问题的版本已经把设置存盘了，下一版还能救回来吗？**
 
-面向包管理器、构建工具和 CLI 维护者的本地验证原型。CLI 使用 Node.js 内置模块。无需模型、账户、GitHub App 或后台服务。
+在 [momhq/mom #58 的复现](docs/migration-study.zh-CN.md)中，同一个补丁直接读 v0.5.0 写出的文件，保留了 **4/4** 项设置。先让 v0.7.0 打开并保存一次，再交给补丁，就只剩 **1/4**。两次读取都没有报错。
 
-**v0.1.0 预览版** · [在本地打开中文报告](recovery-report.html) · [复现实验](lab/README.md) · [接入自己的测试](docs/capture.md) · [English](README.md) · [MIT 许可证](LICENSE)
+Software Memory 让维护者用已有测试对比不同升级路径。它分别判断旧项目能否恢复、原来正常的行为有没有退化，以及从新版开始重走是否还会复发。CLI 只用 Node.js 内置模块，无需模型、账户、GitHub App 或后台服务。
+
+**v0.2.0 预览版** · [配置迁移实测](docs/migration-study.zh-CN.md) · [缓存实测](docs/repository-pilot.md) · [接入自己的测试](docs/capture.md) · [English](README.md) · [MIT 许可证](LICENSE)
 
 ## 先跑一次
 
-使用 Node.js 22.13+。首次下载仓库需要联网。
+解压后可以直接打开[配置迁移报告](migration-report.html)和[锁文件与构建报告](recovery-report.html)。选择一条路径，切换“检查结果”和“运行记录”就能看逐项依据。无需联网。
+
+使用 Node.js 22.13+，进入本版本源码目录或解压后的目录。下面两条命令读取本地记录，第二条会新建一份可用浏览器打开的中文报告。
 
 ```sh
-git clone https://github.com/shenwen2000/software-memory.git
-cd software-memory
+node memory.mjs demo migration
+node memory.mjs demo migration --format html --out settings.html
 ```
 
-下列命令只读取随项目提供的记录，不联网、不重新安装包、不修改业务仓库。
+这组配置由真实的 Go 配置包写出，设置值是为实验选的。用相同文件做[普通 Go 测试](lab/migrations/mom/contract_test.go.txt)也能抓到同样的错误。[筛选记录](lab/migrations/README.md)另列了两项使用构造输入的检查。
+
+下面是锁文件和增量构建的例子。
 
 ```sh
 node memory.mjs demo
@@ -48,22 +54,49 @@ npm 现场基于 [npm/cli #7961](https://github.com/npm/cli/issues/7961)。把 R
 
 这两例是已知故障的事后复现。结论限定于所列操作、环境和已检查的数据。不能推断其他版本、所有平台或未检查数据的恢复情况。
 
+## 真实仓库试跑
+
+我们用 ESLint、Stylelint 和 Prettier 的实际 CLI，分别跑修复提交的前后两个版本，再对照 npm 发布包。每次都问两个问题。旧项目直接升级能恢复吗？新版从零经历同样的操作，还会出错吗？
+
+```sh
+npm run test:records
+node memory.mjs verify lab/recordings/linux-x64/cache/prettier-version-control --min-rounds 3 --require-repeat
+```
+
+第一条检查已保存的证据，并对有两套记录的实验比较 Windows 和 Linux。第二条预期退出 **1**。从 3.8.4 升到 3.8.5 时旧项目恢复了，从 3.8.5 开始重走却仍然漏掉文件。所有 Prettier 命令都退出 0。详见[中文结果](docs/repository-pilot.md)和[复跑步骤](lab/upstream/README.md)。
+
+我们还固定了 Stylelint 17.12.0，单独换掉 `file-entry-cache`。新版从零开始时不再漏报。已有缓存依旧漏报，清理实验缓存后才恢复。详见[只换依赖的实测](docs/repository-pilot.md#只换依赖会怎样)。
+
+## 一次导入整组结果
+
+[入门目录](fixtures/prettier-sequence/)直接取自上面的第一轮 Linux 实验。两条命令都预期返回 1。第一条比较并归档这次实验，第二条读取归档生成报告。
+
+```sh
+node memory.mjs compare fixtures/prettier-sequence --from 3.8.4 --to 3.8.5 --require-repeat --save .local/first-case --format summary
+node memory.mjs verify .local/first-case --format html --out check.html
+```
+
+打开 `check.html` 就能查看检查项和运行证据。输入文件和保存目录的格式见[整组导入](docs/capture.md#整组导入)。再次执行时选用新目录和新报告文件名。
+
 ## 命令和退出码
 
 | 命令 | 用途 |
 | --- | --- |
+| `compare <目录> --from <旧版> --to <新版>` | 一次读取整组原始报告。可加 `--save <新目录>` 保存成 `verify` 可复查的记录 |
 | `capture <目录> <路径> --input <原始结果> --version <版本>` | 读取指定的 JSON 或用 `-` 从标准输入读取。保留所需字段，写入新记录 |
 | `verify <目录>` | 核对一组配对记录。可加 `--min-rounds 3` 要求至少三轮 |
 | `history <父目录>` | 逐个核对子目录，输出汇总。仅扫描一级非隐藏目录 |
-| `demo` | 读取内置样本，包括已知反例。不会在本机重跑这些项目 |
+| `demo [migration]` | 读取内置样本，包括已知反例。不会在本机重跑这些项目 |
 
-`verify`、`history` 和 `demo` 支持 `--format text|json|markdown|html`。默认输出到标准输出。`--out` 只新建文件，不能覆盖已存在的文件。请把报告放在证据目录外。
+`compare`、`verify`、`history` 和 `demo` 支持 `--format summary|text|json|markdown|html`。演示默认展示摘要，其他命令默认展示完整文本。HTML 预设中文，加 `--lang en` 可导出英文界面。`--out` 只新建文件，不能覆盖已存在的文件。请把报告放在证据目录外。
 
 | 退出码 | 含义 |
 | --- | --- |
-| 0 | 至少一个目标断言在原始现场失败，此后所有必测路径通过，原本通过的检查也保持通过 |
+| 0 | 指定目标的所有必测路径均通过 |
 | 1 | 仍能复现、候选版本仍有问题，或原本通过的行为出现回归 |
 | 2 | 待确认、参数错误、记录缺失、失败类型变化或环境不可比 |
+
+默认 `--expect recovery` 要有旧版失败记录才能证明恢复。检查原本正常的设置时，用 `--expect preserved` 要求旧版和新版所有检查都通过。只要提供 `repeat`，新版重走的结果就参与判断。加 `--require-repeat` 可以防止缺少这组数据时误判为通过。
 
 同一批次中，已确认问题优先于待确认。具体每项结论保留在 JSON 和 HTML 中。演示模式预置了失败案例，演示命令执行成功时退出 0。
 
