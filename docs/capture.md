@@ -93,6 +93,7 @@ node memory.mjs verify examples/npm-11.9.0 --require-repeat
 ```
 
 - `source` 是稳定的检查身份，`runtime` 是本次环境标识。`tests` 中的名称在同一轮内必须唯一。它们应在各条路径保持一致。
+- 在 `compare`、`verify` 和 `history` 中，用 `--require-check "can open saved document"` 指定完整测试名。多项测试各传一次。如果所有报告都缺少该测试，结果为待确认（退出码 2）。另有已确认的问题时仍返回 1。`--save` 只保存观察结果，每次核对都要重新指定必查项。
 - `pass` 表示观察符合预期。`fail` 需要非空的 `signature`。只在失败特征相同时，才能判断旧错误仍然存在。
 - `skip` 和 `error` 可以附上简短的 `reason`。比如缺服务、超时、未执行。`metrics` 是可选的数字或布尔诊断字段，不决定通过与否。
 - Node 适配器只为可比较的简单 `ERR_ASSERTION` 生成摘要。异常、复杂对象和不同失败摘要保守地标成待确认。断言中特定于机器的路径或时间也可能导致不匹配。

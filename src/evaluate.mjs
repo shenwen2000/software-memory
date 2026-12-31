@@ -1,4 +1,4 @@
-import { lanes } from './evidence.mjs'
+import { lanes, validateCheckName } from './evidence.mjs'
 
 const unique = values => [...new Set(values)]
 const issue = reason => ({ outcome: 'inconclusive', reason })
@@ -52,9 +52,11 @@ function classifyRepeat(before, repeat) {
 
 // The lane and version checks precede all verdicts. Do not compare results from
 // different platforms, mismatched baselines, or incomplete rounds.
-export function evaluate(records, { minRounds = 1, requireRepeat = false, expect = 'recovery' } = {}) {
+export function evaluate(records, { minRounds = 1, requireRepeat = false, expect = 'recovery', requireChecks = [] } = {}) {
   if (!['recovery', 'preserved'].includes(expect)) throw new Error('Expected recovery or preserved')
   if (!Number.isInteger(minRounds) || minRounds < 1 || minRounds > 100) throw new Error('Round count must be 1–100')
+  if (!Array.isArray(requireChecks) || requireChecks.length > 5000) throw new Error('Expected up to 5000 required checks')
+  const pinned = unique(requireChecks.map(validateCheckName))
   const byLane = new Map(lanes.map(lane => [lane, records.filter(r => r.lane === lane)]))
   const primary = records.filter(r => r.lane !== 'repeat')
   const repeats = byLane.get('repeat')
@@ -67,6 +69,7 @@ export function evaluate(records, { minRounds = 1, requireRepeat = false, expect
   const sources = unique(primary.map(r => r.report.source))
   const environments = unique(primary.map(r => r.report.runtime))
   const meta = {
+    ...(pinned.length ? { requiredChecks: pinned } : {}),
     source: sources[0], runtime: environments[0], from: beforeVersions[0], to: candidates[0],
     rounds: expected.length, lanes: withRepeat ? [...required, 'repeat'] : required, expect,
     measurements: records.filter(r => r.report.metrics).map(({ lane, round, report }) =>
@@ -92,6 +95,11 @@ export function evaluate(records, { minRounds = 1, requireRepeat = false, expect
   const indexed = new Map(records.map(r => [r, new Map(r.report.tests.map(t => [t.name, t]))]))
   const names = unique(primary.flatMap(r => r.report.tests.map(t => t.name))).sort()
   const known = new Set(names)
+  // A test absent everywhere cannot be inferred from the other reports.
+  // Pin critical assertions explicitly without trusting a report to define them.
+  for (const name of pinned) {
+    if (!known.has(name)) reasons.push('Required check absent from the primary reports: ' + name)
+  }
   const repeatIssues = []
   if (withRepeat) {
     if (repeats.length !== expected.length || unique(repeats.map(r => r.round)).length !== expected.length ||

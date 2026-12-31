@@ -21,13 +21,17 @@ export function parseJSON(text) {
   catch { throw new Error('Invalid JSON. Use a single reporter and write its output as UTF-8.') }
 }
 
+export function validateCheckName(value) {
+  return label(value, 'test name', 512)
+}
+
 export function sanitizeReport(raw) {
   const source = label(raw?.source, 'source')
   const runtime = label(raw?.runtime, 'runtime')
   requireThat(Array.isArray(raw.tests) && raw.tests.length <= 5000, 'Invalid tests array')
   const names = new Set()
   const tests = raw.tests.map(item => {
-    const name = label(item?.name, 'test name', 512)
+    const name = validateCheckName(item?.name)
     requireThat(!names.has(name), `Duplicate test name: ${name}`)
     names.add(name)
     const { status } = item

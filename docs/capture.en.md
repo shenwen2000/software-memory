@@ -90,6 +90,7 @@ A small adapter can map the output of an existing test to JSON. Pass that JSON t
 ```
 
 - `source` identifies the check. `runtime` identifies the environment. Use the same labels and unique test names on every path.
+- For `compare`, `verify` and `history`, use `--require-check "can open saved document"` once per required test, with its exact name. If every report omits it, the result is inconclusive (exit 2) unless another problem is confirmed (exit 1). `--save` stores observations only. Supply your requirements again on each run.
 - `pass` records success. `fail` requires a stable signature. A different failure is inconclusive when comparing with the original failure. `skip` and `error` can include a short `reason`.
 - Optional `metrics` accept numbers and booleans. They provide context only. A successful process exit alone cannot establish recovery.
 - Store raw inputs and exported reports outside the case directory. A case contains up to 500 receipts, with a 2 MiB limit per file and a 16 MiB total limit.

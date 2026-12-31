@@ -3,7 +3,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { caseNames, loadCase, loadJSON, parseJSON, readReports, saveCase, saveReceipt } from './src/evidence.mjs'
+import { caseNames, loadCase, loadJSON, parseJSON, readReports, saveCase, saveReceipt, validateCheckName } from './src/evidence.mjs'
 import { evaluate } from './src/evaluate.mjs'
 import { render } from './src/render.mjs'
 
@@ -29,6 +29,7 @@ Capture one result per lane and round. No command in an input file is executed.
   reports: --min-rounds N  --format text|summary|markdown|json|html  --out <new-file>
   html: --lang zh|en  Chinese by default, English on request
   compare/verify/history: --require-repeat  Treat absent repeat evidence as inconclusive
+                  --require-check <test name>  Require this assertion by exact name (repeatable)
                   --expect recovery|preserved  Default recovery needs a failing baseline
   compare/verify/history: 0 passed, 1 confirmed problem, 2 inconclusive or invalid
   demo: built-in observations only, no installations or live tests`
@@ -80,7 +81,8 @@ async function main([mode, ...args]) {
     ? { input: string, version: string, from: string, round: string }
     : { format: string, 'min-rounds': string, out: string, lang: string,
       ...(mode === 'compare' ? { from: string, to: string, save: string } : {}),
-      ...(mode === 'demo' ? {} : { 'require-repeat': { type: 'boolean' }, expect: string }) } })
+      ...(mode === 'demo' ? {} : { 'require-repeat': { type: 'boolean' },
+        'require-check': { type: 'string', multiple: true }, expect: string }) } })
   if (mode === 'capture') {
     if (positionals.length !== 2) throw new Error('Expected a case directory and lane. See --help.')
     const [dir, lane] = positionals
@@ -101,7 +103,8 @@ async function main([mode, ...args]) {
   const minRounds = positiveNumber(values['min-rounds'])
   const expect = values.expect ?? 'recovery'
   if (!['recovery', 'preserved'].includes(expect)) throw new Error('Expected --expect recovery or preserved')
-  const options = { minRounds, requireRepeat: values['require-repeat'], expect }
+  const requireChecks = (values['require-check'] ?? []).map(validateCheckName)
+  const options = { minRounds, requireRepeat: values['require-repeat'], expect, requireChecks }
   const cases = []
   if (mode === 'compare') {
     const [dir] = positionals

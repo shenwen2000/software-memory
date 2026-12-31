@@ -115,6 +115,21 @@ test('all presentation formats distinguish recurrence from successful recovery',
   assert.doesNotMatch(html, /<script/i)
 })
 
+test('an explicitly required assertion cannot disappear from every lane behind a passing guard', () => {
+  const rows = [row('before', open), row('clean', open), row('upgrade', open), row('repeat', open)]
+  const opts = { expect: 'preserved', requireRepeat: true, requireChecks: [open.name, guard.name] }
+  assert.equal(evaluate(rows, opts).exitCode, 0)
+  for (const r of rows) r.report.tests.shift()
+  assert.equal(evaluate(rows, { expect: 'preserved' }).exitCode, 0)
+  const missing = evaluate(rows, opts)
+  assert.equal(missing.exitCode, 2)
+  assert.deepEqual(missing.requiredChecks, [open.name, guard.name])
+  assert.match(missing.reasons.join(' '), /Required check absent.*opens/)
+  assert.throws(() => evaluate(rows, { requireChecks: [' '] }), /test name/)
+  rows[2].report.tests[0] = { ...guard, status: 'fail', signature: 'lost' }
+  assert.equal(evaluate(rows, opts).exitCode, 1)
+})
+
 test('capture repeat and use the strict check through verify and history', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'memory repeat '))
   t.after(() => rm(dir, { recursive: true, force: true }))

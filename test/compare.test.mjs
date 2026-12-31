@@ -64,6 +64,12 @@ test('raw input cannot quietly omit a repeated lane or relabel an existing recei
   assert.equal(run().status, 2)
   await put('repeat', raw())
   assert.equal(run().status, 0)
+  const strict = [...args, '--expect=preserved', '--require-check', 'preserves name']
+  assert.equal(cli(...strict).status, 0)
+  const missing = cli(...strict, '--require-check', 'missing signal', '--format=summary')
+  assert.equal(missing.status, 2)
+  assert.match(missing.stdout, /Required check absent.*missing signal/)
+  assert.equal(cli(...strict, '--require-check', ' ').status, 2)
   assert.equal(cli('compare', folder, '--expect=preserved').status, 2)
   assert.equal(cli('compare', folder, '--from=old', '--to=new').status, 2)
   const rows = await readReports(folder, 'old', 'new')

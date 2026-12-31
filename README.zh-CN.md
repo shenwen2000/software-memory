@@ -98,6 +98,8 @@ node memory.mjs verify .local/first-case --format html --out check.html
 
 默认 `--expect recovery` 要有旧版失败记录才能证明恢复。检查原本正常的设置时，用 `--expect preserved` 要求旧版和新版所有检查都通过。只要提供 `repeat`，新版重走的结果就参与判断。加 `--require-repeat` 可以防止缺少这组数据时误判为通过。
 
+如果担心某项测试从所有报告中一起消失，可用 `--require-check "rollup --version"` 指定完整测试名。多项测试各传一次。重新核对已保存的记录时，需要再次传入这些参数。
+
 同一批次中，已确认问题优先于待确认。具体每项结论保留在 JSON 和 HTML 中。演示模式预置了失败案例，演示命令执行成功时退出 0。
 
 ## 参与开发

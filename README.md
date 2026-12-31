@@ -73,6 +73,7 @@ The first two exit 0. The next two exit 1 because they include the failing 11.3.
 
 - The default `--expect recovery` needs a failing baseline to certify recovery. Use `--expect preserved` when the old version already works and every check must keep passing.
 - Supplying any `repeat` observation makes it part of the verdict. Use `--require-repeat` to prevent a pass when the entire repeat path is absent. Earlier recordings without it still support recovery checks and say “Not tested” for the full sequence.
+- Use `--require-check "rollup --version"` to catch a test omitted from every report. Repeat the flag for each exact test name. When you verify saved evidence, pass the flags again.
 
 | Exit | Meaning |
 | --- | --- |

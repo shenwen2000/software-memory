@@ -112,6 +112,9 @@ function overview(report) {
   })
   parts.push(grid([headers, ...rows], false))
   parts.push(`${counts[0]} passed  ·  ${counts[1]} failed  ·  ${counts[2]} inconclusive`)
+  for (const c of cases) {
+    for (const reason of c.reasons) parts.push(c.name + ' · ' + reason)
+  }
   if (demo) parts.push(`Recorded examples. To inspect each check, run\n  node memory.mjs demo${migration ? ' migration' : ''} --format text`)
   return parts.join('\n\n')
 }
