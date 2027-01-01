@@ -58,11 +58,12 @@ test('the quiz', { concurrency: 2 }, async suite => {
       assert.match(out, /你答对 4\/8 {3}□■□■□■■□/)
       const { username } = userInfo()
       assert.ok(out.includes(`│ 你好，${username}。你只问了版本号。`))
-      // A shell sits between the quiz and the command, and some change the list. macOS drops OLDPWD, for example.
-      const passed = windows ? env : JSON.parse(spawnSync('/bin/sh', ['-c', '"$NODE_FOR_TEST" -p "JSON.stringify(process.env)"'],
-        { env: { ...env, NODE_FOR_TEST: process.execPath }, encoding: 'utf8' }).stdout)
-      const seen = Object.keys(passed).filter(name => !/^(npm_|GIT_|INIT_CWD$|NODE_OPTIONS$|JUST_LOOKING$|YARN_IGNORE_PATH$|NODE_FOR_TEST$)/i.test(name)).length
-      assert.match(out, new RegExp(`我能看到你的 ${seen} 个环境变量，其中 \\d+ 个名字像密钥`))
+      // The quiz reports what its code saw. What a shell and yarn pass on can differ by a variable
+      // or two (it does on macOS), but the twenty or so that the quiz adds must not be counted.
+      const passed = Object.keys(env).filter(name => !/^(npm_|GIT_|INIT_CWD$|NODE_OPTIONS$|JUST_LOOKING$|YARN_IGNORE_PATH$)/i.test(name)).length
+      const [, seen, secrets] = out.match(/我能看到你的 (\d+) 个环境变量，其中 (\d+) 个名字像密钥/)
+      assert.ok(Math.abs(seen - passed) <= 2, `saw ${seen}, passed ${passed}`)
+      assert.ok(secrets >= 1)
       assert.match(out, /屏幕上你只会看到：1\.22\.22/)
       assert.ok(!out.includes(secret))
       assert.doesNotMatch(out, /不算分/)
