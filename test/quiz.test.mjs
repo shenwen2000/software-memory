@@ -58,7 +58,10 @@ test('the quiz', { concurrency: 2 }, async suite => {
       assert.match(out, /你答对 4\/8 {3}□■□■□■■□/)
       const { username } = userInfo()
       assert.ok(out.includes(`│ 你好，${username}。你只问了版本号。`))
-      const seen = Object.keys(env).filter(name => !/^(npm_|GIT_|INIT_CWD$|NODE_OPTIONS$|JUST_LOOKING$|YARN_IGNORE_PATH$)/i.test(name)).length
+      // A shell sits between the quiz and the command, and some change the list. macOS drops OLDPWD, for example.
+      const passed = windows ? env : JSON.parse(spawnSync('/bin/sh', ['-c', '"$NODE_FOR_TEST" -p "JSON.stringify(process.env)"'],
+        { env: { ...env, NODE_FOR_TEST: process.execPath }, encoding: 'utf8' }).stdout)
+      const seen = Object.keys(passed).filter(name => !/^(npm_|GIT_|INIT_CWD$|NODE_OPTIONS$|JUST_LOOKING$|YARN_IGNORE_PATH$|NODE_FOR_TEST$)/i.test(name)).length
       assert.match(out, new RegExp(`我能看到你的 ${seen} 个环境变量，其中 \\d+ 个名字像密钥`))
       assert.match(out, /屏幕上你只会看到：1\.22\.22/)
       assert.ok(!out.includes(secret))
