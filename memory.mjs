@@ -8,8 +8,19 @@ import { evaluate } from './src/evaluate.mjs'
 import { render } from './src/render.mjs'
 
 const examples = fileURLToPath(new URL('./examples/', import.meta.url))
-const help = `Software Memory 0.2 · local upgrade checks
+const help = `Software Memory 0.2
 
+Commands that look harmless
+  node memory.mjs quiz [--answers]
+  node memory.mjs scan <folder> [--format text|json]
+
+  quiz: guess which commands run a folder's code, then watch them run on this computer.
+        Uses a temporary folder and no network. --answers shows the results without asking.
+  scan: list the commands that would run this folder's own code. Reads files, executes nothing.
+        0 finished, 2 some files could not be read.
+  --lang zh|en  Follows the system language, otherwise English
+
+Local upgrade checks
   node memory.mjs demo [migration]
   node memory.mjs compare <reports-dir> --from <old> --to <new> [--save <new-case-dir>]
   node memory.mjs capture <case-dir> <lane> --version <id> [--from <id>] --input <report.json|->
@@ -61,6 +72,28 @@ function caseName(dir) {
   return name
 }
 
+async function looks(mode, args) {
+  const { positionals, values } = parseArgs({ args, allowPositionals: true, options: mode === 'quiz'
+    ? { lang: string, answers: { type: 'boolean' } } : { lang: string, format: string } })
+  const chinese = Intl.DateTimeFormat().resolvedOptions().locale.startsWith('zh')
+  const lang = values.lang ?? (chinese ? 'zh' : 'en')
+  if (!['zh', 'en'].includes(lang)) throw new Error('Use --lang zh or --lang en')
+  if (positionals.length !== (mode === 'quiz' ? 0 : 1)) throw new Error(mode === 'quiz' ? 'quiz takes no arguments. See --help.' : 'Expected one folder. See --help.')
+  if (mode === 'quiz') {
+    if (values.lang === undefined && lang === 'en') console.log('\n  中文：node memory.mjs quiz --lang zh')
+    const { code } = await (await import('./src/quiz.mjs')).quiz({ lang, answers: values.answers })
+    if (code === 0) console.log(`  ${lang === 'zh' ? '查一个真实的文件夹：node memory.mjs scan <文件夹>' : 'Check a real folder: node memory.mjs scan <folder>'}\n`)
+    return code
+  }
+  const format = values.format ?? 'text'
+  if (!['text', 'json'].includes(format)) throw new Error('Expected --format text or json')
+  const { scan, renderScan } = await import('./src/scan.mjs')
+  const result = scan(positionals[0])
+  console.log(format === 'json' ? JSON.stringify(result, null, 2)
+    : renderScan(result, lang, process.stdout.isTTY && !process.env.NO_COLOR))
+  return result.unread.length ? 2 : 0
+}
+
 async function inspect(dir, options) {
   const name = caseName(dir)
   try {
@@ -76,6 +109,7 @@ async function main([mode, ...args]) {
     console.log(help)
     return 0
   }
+  if (mode === 'quiz' || mode === 'scan') return looks(mode, args)
   if (!['capture', 'compare', 'verify', 'history', 'demo'].includes(mode)) throw new Error('Unknown command. See --help.')
   const { positionals, values } = parseArgs({ args, allowPositionals: true, options: mode === 'capture'
     ? { input: string, version: string, from: string, round: string }

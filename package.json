@@ -1,7 +1,7 @@
 {
   "name": "software-memory",
   "version": "0.2.0-preview",
-  "description": "Check whether upgrades preserve existing behaviour, recover old state and prevent the same failure from returning.",
+  "description": "See which harmless-looking commands run a folder's own code, and check whether upgrades recover old state.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/shenwen2000/software-memory.git" },
   "private": true,
@@ -10,7 +10,9 @@
   "bin": { "memory": "./memory.mjs" },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "test:live": "node --test lab/looks/live.test.mjs",
     "test:records": "node --test lab/recordings.test.mjs lab/migrations/mom/recordings.test.mjs lab/migrations/probes/recordings.test.mjs lab/transfer/recordings.test.mjs",
+    "quiz": "node memory.mjs quiz",
     "demo": "node memory.mjs demo",
     "demo:migration": "node memory.mjs demo migration"
   }

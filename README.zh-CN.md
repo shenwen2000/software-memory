@@ -1,14 +1,52 @@
 # Software Memory
 
+**你只是想看看，却可能已经跑了别人的代码。**
+
+`npm ls`、`git status`、`yarn --version`、`npm install --dry-run`，听起来都只是看看。其中有几条，会执行你当前文件夹里的代码。先猜，再在自己的电脑上亲眼看到。
+
+```sh
+node memory.mjs quiz --lang zh
+```
+
+需要 Node.js 22.13 以上，不用安装别的东西。8 条命令会在临时文件夹里真跑，不联网，跑完就删。放进去的只有[几行打招呼的代码](src/quiz.mjs)，它只看用户名，数一数环境变量的名字。
+
+再查一个你平时用的文件夹。这一步只读文件，不执行任何东西。
+
+```sh
+node memory.mjs scan ../你的项目 --lang zh
+```
+
+```text
+  你的项目
+
+  在这个文件夹里打下面的命令，会执行它自己的代码：
+
+  npm install --dry-run
+      prepare   husky   package.json:6
+      只想看的话：加上 --ignore-scripts
+
+  yarn --version   以及所有 yarn 命令
+      .yarn/releases/yarn-4.6.0.cjs   .yarnrc.yml:3
+      只想看的话：换到别的文件夹再问版本号
+```
+
+很多正常项目都这样，查出来不代表它有恶意。`scan` 只认得实测过的写法，没查出来也不等于安全。查完退出 0，有文件读不了退出 2。想把结果交给别的工具，加 `--format json`。
+
+[实测了哪些命令、怎样才能真的只看](docs/looks.md)会剧透答案，建议先玩。
+
+**v0.2.0 预览版** · [English](README.md) · [检查升级](#检查升级) · [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+
+## 检查升级
+
 **出问题的版本已经把设置存盘了，下一版还能救回来吗？**
 
 在 [momhq/mom #58 的复现](docs/migration-study.zh-CN.md)中，同一个补丁直接读 v0.5.0 写出的文件，保留了 **4/4** 项设置。先让 v0.7.0 打开并保存一次，再交给补丁，就只剩 **1/4**。两次读取都没有报错。
 
 Software Memory 让维护者用已有测试对比不同升级路径。它分别判断旧项目能否恢复、原来正常的行为有没有退化，以及从新版开始重走是否还会复发。CLI 只用 Node.js 内置模块，无需模型、账户、GitHub App 或后台服务。
 
-**v0.2.0 预览版** · [配置迁移实测](docs/migration-study.zh-CN.md) · [缓存实测](docs/repository-pilot.md) · [接入自己的测试](docs/capture.md) · [English](README.md) · [MIT 许可证](LICENSE)
+[配置迁移实测](docs/migration-study.zh-CN.md) · [缓存实测](docs/repository-pilot.md) · [接入自己的测试](docs/capture.md)
 
-## 先跑一次
+### 先跑一次
 
 解压后可以直接打开[配置迁移报告](migration-report.html)和[锁文件与构建报告](recovery-report.html)。选择一条路径，切换“检查结果”和“运行记录”就能看逐项依据。无需联网。
 
@@ -38,7 +76,7 @@ node memory.mjs history examples --format json
 node memory.mjs demo --format html --out my-report.html
 ```
 
-## 记录里发生了什么
+### 记录里发生了什么
 
 每组执行三轮。安装退出码与最终能否启动分别记录。下面三行来自两个公开案例，同一轮 npm 对照共享一次旧版复现结果。
 
@@ -54,7 +92,7 @@ npm 现场基于 [npm/cli #7961](https://github.com/npm/cli/issues/7961)。把 R
 
 这两例是已知故障的事后复现。结论限定于所列操作、环境和已检查的数据。不能推断其他版本、所有平台或未检查数据的恢复情况。
 
-## 真实仓库试跑
+### 真实仓库试跑
 
 我们用 ESLint、Stylelint 和 Prettier 的实际 CLI，分别跑修复提交的前后两个版本，再对照 npm 发布包。每次都问两个问题。旧项目直接升级能恢复吗？新版从零经历同样的操作，还会出错吗？
 
@@ -67,7 +105,7 @@ node memory.mjs verify lab/recordings/linux-x64/cache/prettier-version-control -
 
 我们还固定了 Stylelint 17.12.0，单独换掉 `file-entry-cache`。新版从零开始时不再漏报。已有缓存依旧漏报，清理实验缓存后才恢复。详见[只换依赖的实测](docs/repository-pilot.md#只换依赖会怎样)。
 
-## 一次导入整组结果
+### 一次导入整组结果
 
 [入门目录](fixtures/prettier-sequence/)直接取自上面的第一轮 Linux 实验。两条命令都预期返回 1。第一条比较并归档这次实验，第二条读取归档生成报告。
 
@@ -78,7 +116,7 @@ node memory.mjs verify .local/first-case --format html --out check.html
 
 打开 `check.html` 就能查看检查项和运行证据。输入文件和保存目录的格式见[整组导入](docs/capture.md#整组导入)。再次执行时选用新目录和新报告文件名。
 
-## 命令和退出码
+### 命令和退出码
 
 | 命令 | 用途 |
 | --- | --- |

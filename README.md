@@ -1,14 +1,52 @@
 # Software Memory
 
+**You only wanted to look. Did you just run someone else's code?**
+
+`npm ls`, `git status`, `yarn --version`, `npm install --dry-run`. They all sound like reading. Some of them run code from the folder you are standing in. Guess first, then watch it happen on your own computer.
+
+```sh
+node memory.mjs quiz
+```
+
+Use Node.js 22.13 or later. There is nothing to install. The quiz types eight commands for real in a temporary folder, offline, and deletes the folder afterwards. The only code it plants is [a few lines that say hello](src/quiz.mjs). They read your user name and count the names of environment variables.
+
+Then check a folder you work in. This reads files and executes nothing.
+
+```sh
+node memory.mjs scan ../your-project
+```
+
+```text
+  your-project
+
+  Typing these in this folder runs its own code:
+
+  npm install --dry-run
+      prepare   husky   package.json:6
+      To only look: add --ignore-scripts
+
+  yarn --version   and every other yarn command
+      .yarn/releases/yarn-4.6.0.cjs   .yarnrc.yml:3
+      To only look: ask for the version from another folder
+```
+
+Many normal projects do this, so a result does not mean the folder is malicious. `scan` knows the patterns we have measured, so an empty result does not mean it is safe. It exits 0 when it finishes and 2 when a file could not be read. Add `--format json` to use the result elsewhere.
+
+[What we measured, and how to only look](docs/looks.en.md) gives the quiz answers away. Play first.
+
+**v0.2.0 preview** · [中文说明](README.zh-CN.md) · [Check an upgrade](#check-an-upgrade) · [Contribute a case](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+## Check an upgrade
+
 **If a broken version has already saved a user's settings, can your patch still recover them?**
 
 In our [momhq/mom #58 reproduction](lab/migrations/mom/README.md), the same patch read **4 of 4 settings** from a file written by v0.5.0. After v0.7.0 read and saved that file, the patch recovered **1 of 4**. Every read succeeded. The difference was in the values.
 
 Software Memory compares results from the same test under different upgrade paths. It checks what survived, what recovered and whether the bug comes back when starting over on the candidate. You control the fixtures and keep your existing test runner.
 
-**v0.2.0 preview** · [中文说明](README.zh-CN.md) · [Capture your own test](docs/capture.en.md) · [Contribute a case](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Capture your own test](docs/capture.en.md)
 
-## Quick start
+### Quick start
 
 Use Node.js 22.13 or later. Run from the root of this checkout or the extracted preview archive. The demos read saved observations offline. They need no dependency install, model or credentials.
 
@@ -22,7 +60,7 @@ Open `settings.html` locally for the Chinese report, or add `--lang en` for Engl
 
 The first demo uses YAML from the upstream Go configuration package and synthetic preferences, with three rounds on Windows x64 and a Linux x64 guest. The [ordinary Go test](lab/migrations/mom/contract_test.go.txt) catches the same losses when given those files. The [study](lab/migrations/README.md) separates old-writer evidence from two smaller probes using constructed inputs.
 
-## Lockfile and build examples
+### Lockfile and build examples
 
 In the [Rollup reproduction](https://github.com/npm/cli/issues/7961), `npm ci` exited 0 every time. With npm 11.3.0 a fresh project could run Rollup, but a project carrying the old lockfile still failed. With 11.9.0 both worked.
 
@@ -34,7 +72,7 @@ In the [Rollup reproduction](https://github.com/npm/cli/issues/7961), `npm ci` e
 
 Each row covers three rounds on Windows x64 using Node.js 24.14.0. The npm comparisons share a baseline per round. The [TypeScript case](https://github.com/microsoft/TypeScript/issues/30602) keeps the incremental build state and removes the compiled output. Only forcing a rebuild restored the entry point. These are reproductions of known issues. They tell us what happened under the recorded conditions.
 
-## Real repository pilot
+### Real repository pilot
 
 We ran the production CLIs from both sides of [ESLint #21448](https://github.com/eslint/eslint/pull/21448), [Stylelint #9713](https://github.com/stylelint/stylelint/pull/9713) and [Prettier #18029](https://github.com/prettier/prettier/pull/18029). The pilot also asks whether the original problem returns when the candidate starts over. A version change can make a stale cache unusable and still leave the original bug in place.
 
@@ -49,7 +87,7 @@ The first command verifies the saved records, including agreement between hosts 
 
 We also tested [the same file selection sequence with two versions of one dependency](lab/transfer/README.md). On Stylelint 17.12.0, changing `file-entry-cache` from 11.1.3 to 11.1.7 prevented new misses. Only rebuilding the affected cache restored the expected diagnostic on the original project.
 
-## Try one batch of test results
+### Try one batch of test results
 
 The [starter folder](fixtures/prettier-sequence/) contains the raw observations from one Linux trial. Use it without installing Prettier. These two commands both exit 1 because the original problem returned. The first also saves a new case for later review.
 
@@ -60,7 +98,7 @@ node memory.mjs verify .local/first-case --format html --lang en --out check.htm
 
 Open `check.html` locally. Switch between checks and evidence, or print all paths. HTML defaults to Chinese. `--lang en` selects English. For your own suite, place the raw JSON files in one new folder. Name each file after its lane, one per observation. See [batch import](docs/capture.en.md#compare-a-whole-directory).
 
-## Check a candidate release
+### Check a candidate release
 
 ```sh
 node memory.mjs verify examples/npm-11.9.0 --min-rounds 3
@@ -83,7 +121,7 @@ The first two exit 0. The next two exit 1 because they include the failing 11.3.
 
 Confirmed failures take precedence over inconclusive results. The tutorial command `demo` exits 0 when the bundled examples load successfully, including their expected failures. Open [recovery-report.html](recovery-report.html) locally for the offline report in Chinese. Use `--out` with a new filename to save a report.
 
-## Use existing tests
+### Use existing tests
 
 Prepare the three installations yourself. Run the same approved test with Node's standard runner in each one. Use an absolute path to `capture.mjs` and a separate destination per run. Preserve the original exit status of each test process, even for the expected failure. The [walkthrough](docs/capture.en.md) includes a complete local example.
 
@@ -102,7 +140,7 @@ node memory.mjs verify .local/case --format html --out .local/evidence.html
 
 Add `rebuild` for a documented repair step, or `repeat` for the candidate running the original sequence from scratch. Append a complete second round with `--round 2`. Review all labels and names before sharing. The reporter retains test names, test-file digests, runtime information and simple assertion fingerprints. It omits raw assertion values, error stacks and stdout. Use synthetic or authorized test data. Existing tests run with your normal privileges.
 
-## Optional live lab
+### Optional live lab
 
 To run the actual tools, use a new output directory for every experiment. The lab installs pinned dependencies separately from the CLI.
 

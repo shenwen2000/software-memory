@@ -2,6 +2,12 @@
 
 The most useful early feedback is a real project where a fresh install works but users who already hit a bug have a different experience. Reports where an existing test already covers everything are valuable too.
 
+## Report a command that surprised you
+
+`quiz` and `scan` are only useful while every line in them is true. Two kinds of reports help most. One is a command that sounds like reading but runs code from the folder. The other is a folder where `scan` is wrong, in either direction.
+
+Share the smallest folder that shows it, the tool and version, and what you typed. Use a harmless script that leaves a file behind, never working attack code. Each folder becomes one entry in [cases.mjs](lab/looks/cases.mjs), which checks what `scan` says and what the real tool does.
+
 ## Share a small reproduction
 
 1. Start with a public issue, a published version or a minimal project you are allowed to share. Use synthetic data and a disposable directory.
@@ -20,10 +26,13 @@ Use Node.js 22.13 or later. Run the core tests offline from the repository root.
 ```sh
 npm test
 npm run test:records
+npm run test:live
 node memory.mjs demo
 node memory.mjs demo migration
 node memory.mjs verify examples/npm-11.9.0 --min-rounds 3
 ```
+
+`test:live` types real commands in temporary folders. It skips tools that are missing. Run `npm ci --prefix lab/looks --ignore-scripts` first to include pnpm, Yarn 4, Prettier and ESLint.
 
 A good change includes a small regression test and describes its effect on the exit status. Keep the CLI dependency-free and keep installation or project-specific steps in the optional [lab](lab/README.md). If a report changes, compare the new output against the checked-in examples and describe the reason. Avoid committing caches, generated logs or local observations.
 
