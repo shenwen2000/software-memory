@@ -45,6 +45,10 @@ Most of these are documented features. npm is different. Its manual says that [`
 - **`scan` reads the top folder only.** It does not follow workspaces or subfolders.
 - **Platforms.** Everything was measured on Windows x64. The npm and yarn results were repeated on Debian Linux x64 in a virtual machine. macOS has not been measured yet.
 
+## Use it from another program
+
+`scanFiles` in `src/scan.mjs` does not have to read the disk. Hand it the files yourself, for example the files of one Git commit. Check the old and the new commit, and you know which commands a change makes run more code.
+
 ## How it is checked
 
 [cases.mjs](../lab/looks/cases.mjs) holds one small folder per claim, including look-alikes that must stay quiet. `npm test` checks what `scan` says about each folder. [live.test.mjs](../lab/looks/live.test.mjs) then types the command in the same folder with the real tool. Both have to agree.

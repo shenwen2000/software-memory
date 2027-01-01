@@ -45,6 +45,10 @@
 - **`scan` 只读最上层文件夹。** 不会往下查子文件夹或 workspace。
 - **平台。** 全部结果都在 Windows x64 上实测。npm 和 yarn 的部分另外在 Debian Linux x64 虚拟机里重测过。macOS 还没有测。
 
+## 接进别的程序
+
+`src/scan.mjs` 的 `scanFiles` 不一定要读硬盘，可以把文件直接交给它，例如一个 Git 提交里的文件。拿新旧两个提交各查一次，就知道这次改动让哪些命令多执行了代码。
+
 ## 怎样核对
 
 [cases.mjs](../lab/looks/cases.mjs) 给每条结论准备了一个小文件夹，也包括看起来很像、但不该触发的。`npm test` 检查 `scan` 怎么说，[live.test.mjs](../lab/looks/live.test.mjs) 再用真工具在同一个文件夹里打这条命令，两边必须一致。

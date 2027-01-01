@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cases, plant } from '../lab/looks/cases.mjs'
-import { renderScan, scan } from '../src/scan.mjs'
+import { renderScan, scan, scanFiles } from '../src/scan.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const cli = (...args) => {
@@ -37,6 +37,31 @@ test('every measured trigger is reported and every look-alike is left alone', t 
     assert.deepEqual(unread, [], item.name)
     assert.ok(!existsSync(join(dir, 'RAN')), 'scan must not run anything: ' + item.name)
   }
+})
+
+test('files that were never written to disk give the same answer as the folder', t => {
+  const inMemory = files => {
+    const key = path => posix.join('.', path.replaceAll('\\', '/'))
+    const all = new Map(Object.entries(files).map(([name, text]) => [key(name), text]))
+    return {
+      names: [...new Set([...all.keys()].map(name => name.split('/')[0]))],
+      text: path => all.get(key(path)) ?? null,
+      has: path => [...all.keys()].some(name => name === key(path) || name.startsWith(key(path) + '/')),
+      runnable: path => all.has(key(path))
+    }
+  }
+  const order = hits => hits.map(hit => JSON.stringify(hit)).sort()
+  for (const item of cases) {
+    const files = { ...item.files, ...gitConfig(item) }
+    const view = scanFiles(inMemory(files))
+    assert.deepEqual(order(view.hits), order(scan(folder(t, files)).hits), item.name)
+    assert.deepEqual(view.unread, [], item.name)
+  }
+  // Two long scripts that differ only at the end must not look the same to a program that compares them.
+  const long = end => inMemory({ 'package.json': JSON.stringify({ scripts: { prepare: 'node a.js ' + '-'.repeat(100) + end } }) })
+  assert.notDeepEqual(scanFiles(long('x')).hits, scanFiles(long('y')).hits)
+  const broken = { ...inMemory({ 'package.json': '' }), text: () => { throw new Error('unreadable') } }
+  assert.ok(scanFiles(broken).unread.includes('package.json'))
 })
 
 test('the report names the script, the file and the line', t => {

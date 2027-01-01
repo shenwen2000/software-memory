@@ -9,24 +9,43 @@ import { basename, dirname, join, resolve } from 'node:path'
 
 const maxBytes = 2 * 1024 * 1024
 const clean = value => String(value).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').trim()
-const short = value => { const s = clean(value); return s.length > 72 ? s.slice(0, 71) + '…' : s }
+export const short = value => { const s = clean(value); return s.length > 72 ? s.slice(0, 71) + '…' : s }
 const own = (value, key) => value !== null && typeof value === 'object' && Object.hasOwn(value, key) ? value[key] : undefined
 
-function open(dir) {
-  const names = readdirSync(dir)
+// Everything the rules need from a folder. `scanFiles` also takes such an object from another
+// program, for example one that reads a Git commit without writing it to disk. Paths arrive
+// the way the settings files spell them, such as ./tools/yarn.js.
+function onDisk(dir) {
+  return {
+    names: readdirSync(dir),
+    // null when there is no such file. Throws when it is there but should not be read.
+    text(path) {
+      try {
+        const info = statSync(join(dir, path))
+        // A pipe or device could block forever. A huge file is not a real settings file.
+        if (!info.isFile() || info.size > maxBytes) throw new Error('Not a settings file')
+        return readFileSync(join(dir, path), 'utf8')
+      } catch (error) {
+        if (['ENOENT', 'ENOTDIR'].includes(error.code)) return null
+        throw error
+      }
+    },
+    has: path => existsSync(join(dir, path)),
+    // Git skips a hook without the execute permission. Windows has no such permission.
+    runnable(path) {
+      const info = statSync(join(dir, path), { throwIfNoEntry: false })
+      return Boolean(info?.isFile() && (process.platform === 'win32' || info.mode & 0o111))
+    }
+  }
+}
+
+function open(files) {
   const unread = []
   const cache = new Map()
   function read(name) {
     if (cache.has(name)) return cache.get(name)
     let text = null
-    try {
-      const info = statSync(join(dir, name))
-      // A pipe or device could block forever. A huge file is not a real settings file.
-      if (!info.isFile() || info.size > maxBytes) unread.push(name)
-      else text = readFileSync(join(dir, name), 'utf8').replace(/^\uFEFF/, '')
-    } catch (error) {
-      if (!['ENOENT', 'ENOTDIR'].includes(error.code)) unread.push(name)
-    }
+    try { text = files.text(name)?.replace(/^\uFEFF/, '') ?? null } catch { unread.push(name) }
     cache.set(name, text)
     return text
   }
@@ -40,12 +59,7 @@ function open(dir) {
     if (list.length > 50 && !unread.includes(name)) unread.push(name)
     return list.slice(0, 50)
   }
-  // Git skips a hook without the execute permission. Windows has no such permission.
-  const runnable = path => {
-    const info = statSync(join(dir, path), { throwIfNoEntry: false })
-    return Boolean(info?.isFile() && (process.platform === 'win32' || info.mode & 0o111))
-  }
-  return { names, unread, read, json, few, runnable, has: path => existsSync(join(dir, path)) }
+  return { names: files.names, has: files.has, runnable: files.runnable, unread, read, json, few }
 }
 
 const at = (text, index) => text.slice(0, index).split('\n').length
@@ -253,21 +267,29 @@ const most = 8
 export function scan(path) {
   const dir = resolve(path)
   if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error('Cannot find this folder')
-  const folder = open(dir)
+  const { hits, unread, ...rest } = scanFiles(onDisk(dir))
+  return { name: short(basename(dir)) || dir, ...rest, unread: unread.map(short),
+    hits: hits.map(({ command, via, runs, file, ...hit }) => ({ command, ...(via ? { via: short(via) } : {}), runs: short(runs), file: short(file), ...hit })) }
+}
+
+// The text comes back in full, so that two results can be compared. Use `short` before
+// showing it: it can be very long or contain terminal codes.
+export function scanFiles(files) {
+  const folder = open(files)
   const hits = [], count = {}
   for (const rule of rules) {
     for (const { command, via, runs, file, line, note } of rule(folder)) {
       count[command] = (count[command] ?? 0) + 1
       if (count[command] > most) continue
       const row = typeof line === 'function' ? line() : line
-      hits.push({ command, ...(via ? { via: short(via) } : {}), runs: short(runs), file: short(file), ...(row ? { line: row } : {}), ...(note ? { note } : {}) })
+      hits.push({ command, ...(via ? { via } : {}), runs, file, ...(row ? { line: row } : {}), ...(note ? { note } : {}) })
     }
   }
   const more = Object.fromEntries(Object.entries(count).filter(([, n]) => n > most).map(([command, n]) => [command, n - most]))
-  return { name: short(basename(dir)) || dir, hits, ...(Object.keys(more).length ? { more } : {}), unread: folder.unread.map(short) }
+  return { hits, ...(Object.keys(more).length ? { more } : {}), unread: folder.unread }
 }
 
-const text = {
+export const wording = {
   zh: {
     found: '在这个文件夹里打下面的命令，会执行它自己的代码：',
     none: '没找到。',
@@ -315,7 +337,7 @@ const text = {
 }
 
 export function renderScan(result, lang, color = false) {
-  const t = text[lang]
+  const t = wording[lang]
   const paint = code => s => color ? `\x1b[${code}m${s}\x1b[0m` : s
   const bold = paint(1), dim = paint(2), yellow = paint(33), cyan = paint(36)
   const lines = ['', bold(result.name), '']
